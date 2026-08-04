@@ -72,11 +72,14 @@
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
+  const initModal = () => {
     const modal = document.getElementById("welcome-modal");
     const modalContent = document.getElementById("modal-content");
     const closeBtn = document.getElementById("close-modal-btn");
     const closeX = document.getElementById("close-modal-x");
+
+    // Si el modal no existe en esta página, detenemos la ejecución
+    if (!modal) return; 
 
     const showModal = () => {
       if (modal && modalContent) {
@@ -100,7 +103,6 @@
       }
     };
 
-    // Lógica para mostrar el modal
     showModal();
 
     closeBtn?.addEventListener("click", closeModal);
@@ -108,5 +110,11 @@
     modal?.addEventListener("click", (e) => {
       if (e.target === modal) closeModal();
     });
-  });
+  };
+
+  // Ejecutar inmediatamente cuando el script carga
+  initModal();
+
+  // Si usas View Transitions, asegúrate de que vuelva a cargar al cambiar de vista
+  document.addEventListener('astro:page-load', initModal);
 </script>
