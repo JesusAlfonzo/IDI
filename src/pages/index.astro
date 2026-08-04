@@ -1,17 +1,17 @@
 ---
-import "@styles/global.css";
+import "@style/global.css";
 import Layout from "@layouts/Layout.astro";
 import Slider from "@components/Slider.astro";
 import Divider from "@components/Divider.astro";
 import Card from "@components/Card.astro";
-import WelcomeModal from "@components/WelcomeModal.astro";
+import Info from "@components/Info.astro";
 import Loader from "@components/Loader.astro";
 ---
 
 <Layout title="IDI - Bienvenido">
   {/* Seccion 1: Loader y Modal */}
   <Loader />
-  <WelcomeModal />
+  <Info />
 
   <main class="container mx-auto px-4 pt-24 animate-blurred-fade-in">
     {/* Seccion 2: Título Principal */}

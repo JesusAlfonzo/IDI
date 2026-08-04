@@ -9,11 +9,11 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.2",
-    "@astrojs/vercel": "^10.0.6",
+    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/vercel": "^11.0.4",
     "@midudev/tailwind-animations": "^0.2.0",
     "@tailwindcss/vite": "^4.1.13",
-    "astro": "^6.2.1",
+    "astro": "^7.1.6",
     "tailwindcss": "^4.1.13"
   },
   "devDependencies": {

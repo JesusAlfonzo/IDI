@@ -8,7 +8,7 @@
     "paths": {
       "@components/*": ["components/*"],
       "@layouts/*": ["layouts/*"],
-      "@styles/*":["styles/*"],
+      "@style/*":["styles/*"],
       "@images/*": ["../public/images/*"] 
     }
   }
