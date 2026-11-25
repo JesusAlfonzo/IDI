@@ -1,385 +1,551 @@
 ---
-import "@style/global.css";
+import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
-import Slider from "@components/Slider.astro";
-import Divider from "@components/Divider.astro";
-import Card from "@components/Card.astro";
-import Info from "@components/Info.astro";
-import Loader from "@components/Loader.astro";
+import { SITE, LAB_AREAS } from "@data/site";
+
+const activeExams = await getCollection("examenes", (e) => !e.data.disabled);
+const totalExams = activeExams.length;
+
+const quickSearches = [
+  "Autoanticuerpos Neuronales",
+  "ANA",
+  "HLA",
+  "Citometría",
+  "Perfil Celíaco",
+];
+
+const heroPhotos = [
+  {
+    src: "/images/IDI-slider-1.webp",
+    alt: "Instalaciones del Instituto de Inmunología IDI - UCV",
+  },
+  {
+    src: "/images/IDI-slider-2.webp",
+    alt: "Áreas de laboratorio del Instituto de Inmunología IDI - UCV",
+  },
+  {
+    src: "/images/IDI-slider-3.webp",
+    alt: "Investigación y diagnóstico especializado en el IDI - UCV",
+  },
+  {
+    src: "/images/IDI-slider-4.webp",
+    alt: "Fachada del Instituto de Inmunología IDI - UCV",
+  },
+];
 ---
 
-<Layout title="IDI - Bienvenido">
-  {/* Seccion 1: Loader y Modal */}
-  <Loader />
-  <Info />
+<Layout title="Instituto de Inmunología IDI - UCV">
+  <!-- HERO CLÍNICO ORIENTADO AL PACIENTE -->
+  <section class="relative bg-gradient-to-b from-slate-50 via-white to-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Columna izquierda: Mensaje + Buscador rápido -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs text-[11px] sm:text-xs font-semibold text-idi-navy max-w-full">
+            <span class="w-2 h-2 rounded-full bg-idi-crimson shrink-0"></span>
+            <span class="truncate">{SITE.tagline}</span>
+          </div>
 
-  <main class="container mx-auto px-4 pt-24 animate-blurred-fade-in">
-    {/* Seccion 2: Título Principal */}
-    <div class="grid place-items-center animate-blurred-fade-in py-10">
-      <div class="flex flex-col items-center text-center gap-2">
-        <h1
-          class="text-4xl font-extrabold leading-none tracking-tight md:text-5xl lg:text-6xl text-blue-600 transition-colors duration-300 hover:text-indigo-600"
-        >
-          Instituto de Inmunología <br />
-          <span
-            class="text-gray-900 transition-colors duration-300 hover:text-indigo-600"
+          <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-slate-900 leading-[1.12]">
+            Diagnóstico inmunológico y
+            <span class="text-idi-navy"> atención médica especializada</span>
+          </h1>
+
+          <p class="text-lg text-slate-600 max-w-2xl leading-relaxed">
+            <strong>{SITE.name} ({SITE.shortName})</strong>. Consulta en segundos nuestro catálogo de pruebas, requisitos de preparación, horarios y cómo llegar a nuestra sede.
+          </p>
+
+          <!-- Buscador rápido directo a /examenes -->
+          <form
+            action="/examenes"
+            method="get"
+            role="search"
+            class="bg-white p-2 rounded-2xl border border-slate-200 shadow-md shadow-slate-200/50 flex flex-col sm:flex-row gap-2 max-w-2xl"
           >
-            "Dr. Nicolás E. Bianco Colmenares" (IDI - UCV)
-          </span>
-        </h1>
-        <h2
-          class="text-2xl font-bold leading-none tracking-tight text-gray-900 md:text-2xl lg:text-3xl transition-colors duration-300 hover:text-indigo-600"
+            <div class="relative flex-1">
+              <svg
+                class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="search"
+                name="search"
+                placeholder="Buscar examen, anticuerpo o prueba..."
+                aria-label="Buscar examen en el catálogo"
+                class="w-full pl-11 pr-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 bg-transparent rounded-xl focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              class="px-6 py-3 rounded-xl bg-idi-navy text-white text-sm font-semibold hover:bg-idi-navy-light transition-colors shrink-0 cursor-pointer"
+            >
+              Buscar Examen
+            </button>
+          </form>
+
+          <!-- Búsquedas frecuentes -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-500 font-medium">Frecuentes:</span>
+            {
+              quickSearches.map((term) => (
+                <a
+                  href={`/examenes?search=${encodeURIComponent(term)}`}
+                  class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-idi-navy font-medium transition-colors"
+                >
+                  {term}
+                </a>
+              ))
+            }
+          </div>
+
+          <!-- Accesos rápidos -->
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a
+              href="/examenes"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-50 text-idi-navy text-sm font-semibold hover:bg-blue-100 transition-colors"
+            >
+              Ver catálogo completo ({totalExams})
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="/servicios/consulta"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-slate-300 hover:bg-slate-50 transition-colors"
+            >
+              Requisitos de Consulta
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Fotografía clínica con fade automático + Tarjeta de horario -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-3xl overflow-hidden border border-slate-200 shadow-xl shadow-slate-200/60 bg-slate-100">
+            <div
+              id="hero-photo-fader"
+              class="relative w-full h-80 sm:h-96 overflow-hidden bg-slate-200"
+            >
+              {
+                heroPhotos.map((photo, index) => (
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width="800"
+                    height="600"
+                    fetchpriority={index === 0 ? "high" : undefined}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    data-hero-slide
+                    class:list={[
+                      "absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out",
+                      index === 0 ? "opacity-100" : "opacity-0",
+                    ]}
+                  />
+                ))
+              }
+            </div>
+            <div class="bg-white/95 backdrop-blur-md p-5 border-t border-slate-200/80">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-idi-navy">
+                    Horario de Toma de Muestras
+                  </p>
+                  <p class="text-base font-bold text-slate-900 mt-0.5">
+                    7:00 AM – 10:00 AM
+                  </p>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Lun a Vie · Citometría: Lun a Jue · Retiro hasta 12:00 PM
+                  </p>
+                </div>
+                <a
+                  href="#horarios"
+                  class="shrink-0 text-xs font-semibold text-clinical-blue hover:underline mt-1"
+                >
+                  Ver todos →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de indicadores clave -->
+      <div class="mt-14 pt-8 border-t border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-idi-navy">{totalExams}+</p>
+          <p class="text-sm text-slate-600 mt-0.5">Pruebas inmunológicas activas</p>
+        </div>
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-idi-navy">4 Áreas</p>
+          <p class="text-sm text-slate-600 mt-0.5">Diagnóstico de alta complejidad</p>
+        </div>
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-idi-navy">UCV</p>
+          <p class="text-sm text-slate-600 mt-0.5">Respaldo académico y científico</p>
+        </div>
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-idi-navy">5 – 10 días</p>
+          <p class="text-sm text-slate-600 mt-0.5">Entrega presencial y digital</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS PRINCIPALES -->
+  <section id="servicios" class="py-16 lg:py-20 scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <p class="text-xs font-bold uppercase tracking-widest text-clinical-blue mb-2">
+          Nuestros Servicios
+        </p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+          Atención integral en inmunología clínica y laboratorio
+        </h2>
+        <p class="text-slate-600 mt-3 text-base leading-relaxed">
+          Conoce los requisitos, pasos del proceso y horarios antes de tu visita para una atención ágil y sin contratiempos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Tarjeta Consulta -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-idi-navy/30 hover:shadow-lg transition-all flex flex-col">
+          <div class="aspect-[16/9] overflow-hidden bg-slate-100">
+            <img
+              src="/images/consulta.webp"
+              alt="Consulta especializada en inmunología"
+              width="640"
+              height="360"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            />
+          </div>
+          <div class="p-7 flex-1 flex flex-col">
+            <span class="text-xs font-semibold uppercase tracking-wider text-clinical-blue">
+              Atención Médica
+            </span>
+            <h3 class="text-2xl font-bold text-slate-900 mt-1.5">
+              Consulta Especializada
+            </h3>
+            <p class="text-slate-600 text-sm leading-relaxed mt-2.5 flex-1">
+              Evaluación clínica integral por médicos inmunólogos para el diagnóstico y seguimiento de enfermedades autoinmunes, alérgicas e inmunodeficiencias.
+            </p>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Triaje: Lun – Jue · 8:00 – 10:00 AM</span>
+              <a
+                href="/servicios/consulta"
+                class="font-semibold text-idi-navy hover:text-clinical-blue text-sm inline-flex items-center gap-1"
+              >
+                Ver requisitos <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta Laboratorio -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-idi-navy/30 hover:shadow-lg transition-all flex flex-col">
+          <div class="aspect-[16/9] overflow-hidden bg-slate-100">
+            <img
+              src="/images/laboratorio.webp"
+              alt="Laboratorio clínico especializado IDI-UCV"
+              width="640"
+              height="360"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            />
+          </div>
+          <div class="p-7 flex-1 flex flex-col">
+            <span class="text-xs font-semibold uppercase tracking-wider text-clinical-blue">
+              Diagnóstico Especializado
+            </span>
+            <h3 class="text-2xl font-bold text-slate-900 mt-1.5">
+              Laboratorio Clínico
+            </h3>
+            <p class="text-slate-600 text-sm leading-relaxed mt-2.5 flex-1">
+              Pruebas especializadas de inmunodiagnóstico, citometría de flujo, inmunogenética y biología molecular con altos estándares de control de calidad.
+            </p>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Toma de muestras: 7:00 – 10:00 AM</span>
+              <a
+                href="/servicios/laboratorio"
+                class="font-semibold text-idi-navy hover:text-clinical-blue text-sm inline-flex items-center gap-1"
+              >
+                Cómo prepararte <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÁREAS DEL LABORATORIO -->
+  <section class="py-16 bg-slate-50 border-y border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-clinical-blue mb-2">
+            Áreas Diagnósticas
+          </p>
+          <h2 class="text-3xl font-extrabold text-slate-900">
+            Explora por especialidad
+          </h2>
+        </div>
+        <a
+          href="/examenes"
+          class="text-sm font-semibold text-idi-navy hover:text-clinical-blue inline-flex items-center gap-1"
         >
-          Entre los siete Institutos de la Facultad de Medicina
-          <span
-            class="text-blue-600 transition-colors duration-300 hover:text-indigo-600"
-          >
-            "el más joven"
-          </span>
+          Ver los {totalExams} exámenes <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {
+          LAB_AREAS.map((area) => (
+            <a
+              href={`/examenes?category=${encodeURIComponent(area.name)}`}
+              class="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-idi-navy/40 hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 group-hover:text-idi-navy transition-colors">
+                  {area.name}
+                </h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                  {area.shortDesc}
+                </p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-slate-100 space-y-1 text-xs text-slate-500">
+                <p class="font-medium text-slate-700">{area.schedule}</p>
+                <p class="flex items-center justify-between">
+                  <span>Entrega aprox.: {area.delivery}</span>
+                  <span class="text-clinical-blue font-semibold group-hover:translate-x-0.5 transition-transform">→</span>
+                </p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- HORARIOS Y UBICACIÓN -->
+  <section id="horarios" class="py-16 lg:py-20 scroll-mt-20">
+    <div id="ubicacion" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+      <div class="max-w-2xl mb-10">
+        <p class="text-xs font-bold uppercase tracking-widest text-clinical-blue mb-2">
+          Planifica tu Visita
+        </p>
+        <h2 class="text-3xl font-extrabold text-slate-900">
+          Horarios de atención y sede
+        </h2>
+        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Algunos estudios especializados requieren cita previa por correo electrónico. Consulta cada examen antes de asistir.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:items-center">
+        <!-- Horarios y Métodos de Pago -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs">
+            {
+              SITE.schedules.general.map((item) => (
+                <div class="p-4 sm:px-5 flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-semibold text-slate-900">{item.label}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      {item.days}{item.note ? ` · ${item.note}` : ""}
+                    </p>
+                  </div>
+                  <span class="text-sm font-bold text-idi-navy shrink-0">
+                    {item.time}
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">Métodos de pago aceptados</h3>
+            <div class="flex flex-wrap gap-2">
+              {
+                SITE.paymentMethods.map((method) => (
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">
+                    {method}
+                  </span>
+                ))
+              }
+            </div>
+            <p class="text-xs text-slate-500">{SITE.paymentNote}</p>
+          </div>
+        </div>
+
+        <!-- Mapa y Dirección -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+            <iframe
+              src={SITE.address.mapEmbedUrl}
+              title="Mapa de ubicación Instituto de Inmunología IDI - UCV"
+              class="w-full h-[320px] sm:h-[420px] block"
+              style="border:0;"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+            <div class="text-sm text-slate-600">
+              <p class="font-semibold text-slate-900">{SITE.address.line1}</p>
+              <p>{SITE.address.line2}</p>
+            </div>
+            <a
+              href={SITE.address.mapExternalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-clinical-blue hover:underline shrink-0"
+            >
+              Abrir en Google Maps ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS FRECUENTES (FAQ) -->
+  <section id="preguntas-frecuentes" class="py-16 bg-slate-50 border-y border-slate-200/70 scroll-mt-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <p class="text-xs font-bold uppercase tracking-widest text-clinical-blue mb-2">
+          Orientación al Paciente
+        </p>
+        <h2 class="text-3xl font-extrabold text-slate-900">
+          Preguntas frecuentes
         </h2>
       </div>
-    </div>
 
-    {/* Seccion 3: Slider */}
-    <div class="py-4">
-      <Slider />
-    </div>
-
-    {/* Seccion 4: Divider */}
-    <div class="py-8">
-      <Divider title="" />
-    </div>
-
-    {/* Seccion 5: Servicios */}
-    <section id="servicios" class="grid gap-4 py-8 text-center scroll-mt-20">
-      <h2
-        class="text-2xl md:text-6xl lg:text-8xl font-bold transition-colors duration-300"
-      >
-        Te ofrecemos
-        <span
-          class="text-black transition-colors duration-300 hover:text-indigo-600"
-        >
-          los mejores servicios
-        </span>
-      </h2>
-      <h3
-        class="text-gray-600 text-2xl md:text-3xl lg:text-4xl font-normal transition-colors duration-300 mt-8"
-      >
-        atendemos tus necesidades
-      </h3>
-    </section>
-
-    {/* Seccion 6: Cards de Servicios */}
-    <div class="mx-auto max-w-screen-xl py-4">
-      <div class="flex flex-wrap gap-12 justify-center">
-        <div class="w-full sm:w-1/2 lg:w-1/2 xl:w-1/4">
-          <Card
-            url="/images/consulta.webp"
-            title="Consulta"
-            description="Agenda una cita para evaluación especializada con nuestros inmunólogos."
-            page="/servicios/consulta"
-          />
-        </div>
-
-        <div class="w-full sm:w-1/2 lg:w-1/2 xl:w-1/4">
-          <Card
-            url="/images/laboratorio.webp"
-            title="Laboratorio"
-            description="Realiza todos tus exámenes de inmunología con tecnología de punta."
-            page="/servicios/laboratorio"
-          />
-        </div>
+      <div class="space-y-3">
+        {
+          SITE.faqs.map((faq) => (
+            <details class="group bg-white rounded-2xl border border-slate-200 px-6 py-4 open:border-idi-navy/30 open:shadow-xs transition-all">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-slate-900 text-base">
+                <span>{faq.question}</span>
+                <svg
+                  class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-idi-navy"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed pr-6">
+                {faq.answer}
+              </p>
+            </details>
+          ))
+        }
       </div>
     </div>
-    {/* Seccion 7: Divider */}
-    <div class="py-8">
-      <Divider title="" />
-    </div>
+  </section>
 
-    {/* Seccion 8: Ubicación */}
-    <section
-      id="ubicacion"
-      class="py-12 text-center animate-blurred-fade-in scroll-mt-20 relative overflow-hidden"
-    >
-      <span
-        class="hidden lg:block absolute left-[-10px] top-1/2 transform -translate-y-1/2 rotate-90 text-[7rem] font-extrabold text-blue-200 opacity-50 select-none pointer-events-none"
-      >
-        IDI
-      </span>
-
-      <h2
-        class="text-4xl font-extrabold leading-none tracking-tight md:text-5xl lg:text-6xl text-gray-900 mb-8 transition-colors duration-300 hover:text-blue-600"
-      >
-        Nuestra Ubicación
-      </h2>
-      <p class="mt-4 text-xl text-gray-600 mb-4">
-        Visítanos en nuestra sede. ¡Te esperamos!
-      </p>
-      <div
-        class="relative max-w-4xl mx-auto overflow-hidden rounded-lg shadow-lg"
-      >
-        <iframe
-          src="https://maps.google.com/maps?q=Instituto%20de%20Inmunolog%C3%ADa%20Dr.%20Nicol%C3%A1s%20E.%20Bianco%20Colmenares%20(IDI%20-%20UCV),%20Caracas,%20Venezuela&z=15&output=embed"
-          width="100%"
-          title="Mapa de ubicación IDI UCV"
-          height="450"
-          style="border:0;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-
-      <span
-        class="hidden lg:block absolute right-[-10px] top-1/2 transform -translate-y-1/2 -rotate-90 text-[7rem] font-extrabold text-indigo-200 opacity-50 select-none pointer-events-none"
-      >
-        UCV
-      </span>
-    </section>
-
-    {/* Seccion 9: Divider */}
-    <div class="py-8">
-      <Divider title="" />
-    </div>
-
-    {/* Seccion 10: Horarios */}
-    <section
-      id="horarios"
-      class="py-12 text-center animate-blurred-fade-in scroll-mt-20 relative overflow-hidden"
-    >
-      <span
-        class="hidden lg:block absolute right-[-10px] top-1/2 transform -translate-y-1/2 -rotate-90 text-[7rem] font-extrabold text-indigo-200 opacity-50 select-none pointer-events-none"
-      >
-        IDI
-      </span>
-
-      <h2
-        class="text-4xl font-extrabold leading-none tracking-tight md:text-5xl lg:text-6xl text-gray-900 mb-8 transition-colors duration-300 hover:text-indigo-600"
-      >
-        Nuestros Horarios
-      </h2>
-      <div class="prose mx-auto">
-        <p class="mt-4 text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-          Te ofrecemos atención de lunes a viernes en los siguientes horarios. <br
-          /> Por favor, toma en cuenta que las consultas y el laboratorio pueden tener
-          horas específicas.
+  <!-- CONTACTO DIRECTO -->
+  <section id="contacto" class="py-16 lg:py-20 scroll-mt-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <p class="text-xs font-bold uppercase tracking-widest text-clinical-blue mb-2">
+          Canales de Atención
+        </p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+          Contáctanos directamente
+        </h2>
+        <p class="text-slate-600 mt-2 text-base">
+          Si tienes dudas sobre requisitos, citas especiales o retiro de resultados, comunícate con nuestro equipo.
         </p>
       </div>
 
-      <div
-        class="max-w-md mx-auto bg-white p-6 rounded-xl shadow-lg border border-gray-100"
-      >
-        <div class="space-y-3">
-          <div class="text-xl font-semibold text-blue-600 border-b pb-2 mb-4">
-            Horarios de Atención
-          </div>
-
-          <div class="border-b border-indigo-400 pb-3">
-            <div class="flex justify-between items-center">
-              <span class="text-lg font-medium text-gray-700"
-                >Toma de Muestras:</span
-              >
-              <span class="text-lg font-bold text-indigo-600"
-                >7:00 AM - 10:00 AM</span
-              >
-            </div>
-            <div class="flex justify-end mt-1">
-              <span class="text-sm font-semibold text-red-500"
-                >Lunes a Viernes</span
-              >
-            </div>
-          </div>
-
-          <div class="border-b border-indigo-400 pb-3">
-            <div class="flex justify-between items-center">
-              <span class="text-lg font-medium text-gray-700"
-                >Citas para Triaje:</span
-              >
-              <span class="text-lg font-bold text-indigo-600"
-                >8:00 AM - 10:00 AM</span
-              >
-            </div>
-            <div class="flex justify-end mt-1">
-              <span class="text-sm font-semibold text-red-500"
-                >Lunes a Jueves</span
-              >
-            </div>
-          </div>
-
-          <div class="border-b border-indigo-400 pb-3">
-            <div class="flex justify-between items-center">
-              <span class="text-lg font-medium text-gray-700"
-                >Atención al Público:</span
-              >
-              <span class="text-lg font-bold text-indigo-600"
-                >7:00 AM - 12:00 PM</span
-              >
-            </div>
-            <div class="flex justify-end mt-1">
-              <span class="text-sm font-semibold text-red-500"
-                >Lunes a Viernes</span
-              >
-            </div>
-          </div>
-
-          <div class="border-b border-indigo-400 pb-3">
-            <div class="flex justify-between items-center">
-              <span class="text-lg font-medium text-gray-700"
-                >Retiro de Resultados:</span
-              >
-              <span class="text-lg font-bold text-indigo-600"
-                >7:00 AM - 12:00 PM</span
-              >
-            </div>
-            <div class="flex justify-end mt-1">
-              <span class="text-sm font-semibold text-red-500"
-                >Lunes a Viernes</span
-              >
-            </div>
-          </div>
-        </div>
-
-        <p class="mt-6 text-sm text-gray-500 italic">
-          Para procedimientos especiales o si tienes dudas, te recomendamos
-          confirmar por teléfono antes de tu visita.
-        </p>
-      </div>
-      <span
-        class="hidden lg:block absolute left-[-10px] top-1/2 transform -translate-y-1/2 rotate-90 text-[7rem] font-extrabold text-blue-200 opacity-50 select-none pointer-events-none"
-      >
-        UCV
-      </span>
-    </section>
-  </main>
-
-  {/* Seccion 11: Divider */}
-  <div class="py-8">
-    <Divider title="" />
-  </div>
-
-  {/* Seccion 12: Contacto */}
-  <section id="contacto" class="py-16 scroll-mt-20 relative">
-    <div class="container mx-auto px-4 text-center">
-      <h2
-        class="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-gray-900 mb-4 transition-colors duration-300 hover:text-indigo-600"
-      >
-        ¿Listo para contactarnos?
-      </h2>
-      <p
-        class="mt-4 text-xl font-normal text-gray-700 md:text-2xl max-w-3xl mx-auto mb-12"
-      >
-        Estamos aquí para atender tus necesidades médicas. Elige la forma que
-        prefieras para comunicarte con el Instituto de Inmunología.
-      </p>
-
-      <div
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto"
-      >
-        {/* Tarjeta 1: Correo Electrónico (Efecto de elevación y borde azul) */}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <a
-          href="mailto:laboratorio.idiucv@gmail.com"
-          class="group flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border-4 border-transparent hover:border-blue-600"
+          href={`mailto:${SITE.contact.email}`}
+          class="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-idi-navy/40 hover:shadow-md transition-all flex flex-col items-start"
         >
-          <div class="text-blue-600 group-hover:text-blue-700 mb-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-10 w-10"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-              ></path>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-idi-navy flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <span class="text-xl font-bold text-gray-900 mb-1">
-            Correo Electrónico
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Correo Electrónico</span>
+          <span class="text-base font-bold text-slate-900 mt-1 break-all group-hover:text-clinical-blue transition-colors">
+            {SITE.contact.email}
           </span>
-          <span class="text-sm text-gray-500 mb-3"
-            >laboratorio.idiucv@gmail.com</span
-          >
-          <span
-            class="text-sm font-semibold text-blue-600 group-hover:text-white bg-blue-100 group-hover:bg-blue-600 px-3 py-1 rounded-full transition-all"
-          >
-            ¡Enviar Correo!
-          </span>
+          <span class="text-xs font-semibold text-clinical-blue mt-3">Enviar correo →</span>
         </a>
 
-        {/* Tarjeta 2: Línea Principal (Efecto de elevación y borde índigo) */}
-        <a
-          href="tel:+582126053509"
-          class="group flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border-4 border-transparent hover:border-indigo-600"
-        >
-          <div class="text-indigo-600 group-hover:text-indigo-700 mb-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-10 w-10"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
+        {
+          SITE.contact.phones.map((phone) => (
+            <a
+              href={phone.href}
+              class="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-idi-navy/40 hover:shadow-md transition-all flex flex-col items-start"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-              ></path>
-            </svg>
-          </div>
-          <span class="text-xl font-bold text-gray-900 mb-1">
-            Línea Principal
-          </span>
-          <span class="text-sm text-gray-500 mb-3">0212-6053509</span>
-          <span
-            class="text-sm font-semibold text-indigo-600 group-hover:text-white bg-indigo-100 group-hover:bg-indigo-600 px-3 py-1 rounded-full transition-all"
-          >
-            Llamar Ahora
-          </span>
-        </a>
-
-        {/* Tarjeta 3: Línea Secundaria (Efecto de elevación y borde índigo) */}
-        <a
-          href="tel:+582126053508"
-          class="group flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border-4 border-transparent hover:border-indigo-600"
-        >
-          <div class="text-indigo-600 group-hover:text-indigo-700 mb-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-10 w-10"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-              ></path>
-            </svg>
-          </div>
-          <span class="text-xl font-bold text-gray-900 mb-1">
-            Línea Secundaria
-          </span>
-          <span class="text-sm text-gray-500 mb-3">0212-6053429</span>
-          <span
-            class="text-sm font-semibold text-indigo-600 group-hover:text-white bg-indigo-100 group-hover:bg-indigo-600 px-3 py-1 rounded-full transition-all"
-          >
-            Llamar Ahora
-          </span>
-        </a>
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-idi-navy flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">{phone.label}</span>
+              <span class="text-xl font-bold text-slate-900 mt-1 group-hover:text-clinical-blue transition-colors">
+                {phone.display}
+              </span>
+              <span class="text-xs font-semibold text-clinical-blue mt-3">Llamar ahora →</span>
+            </a>
+          ))
+        }
       </div>
 
-      <p class="mt-12 text-md text-gray-500 italic">
-        *Recuerda revisar nuestra sección de <a
-          href="#horarios"
-          class="underline text-blue-600 hover:text-blue-800 transition"
-          >Horarios</a
-        > para asegurar la mejor atención.
+      <p class="text-center text-xs text-slate-500 mt-6">
+        {SITE.contact.phoneNote}
       </p>
     </div>
   </section>
+
+  <script is:inline>
+    function initHeroPhotoFader() {
+      if (window.__idiHeroFadeInterval) {
+        clearInterval(window.__idiHeroFadeInterval);
+        window.__idiHeroFadeInterval = null;
+      }
+
+      const container = document.getElementById("hero-photo-fader");
+      if (!container) return;
+
+      const slides = Array.from(container.querySelectorAll("[data-hero-slide]"));
+      if (slides.length <= 1) return;
+
+      // Respetar preferencia del sistema de movimiento reducido
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      let current = 0;
+      window.__idiHeroFadeInterval = setInterval(() => {
+        slides[current].classList.remove("opacity-100");
+        slides[current].classList.add("opacity-0");
+
+        current = (current + 1) % slides.length;
+
+        slides[current].classList.remove("opacity-0");
+        slides[current].classList.add("opacity-100");
+      }, 5000);
+    }
+
+    initHeroPhotoFader();
+
+    if (!window.__idiHeroFaderBound) {
+      window.__idiHeroFaderBound = true;
+      document.addEventListener("astro:page-load", initHeroPhotoFader);
+      document.addEventListener("astro:before-swap", () => {
+        if (window.__idiHeroFadeInterval) {
+          clearInterval(window.__idiHeroFadeInterval);
+          window.__idiHeroFadeInterval = null;
+        }
+      });
+    }
+  </script>
 </Layout>
