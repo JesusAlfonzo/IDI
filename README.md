@@ -1,47 +1,83 @@
-# 🔬 Instituto de Inmunología Dr. Nicolás E. Bianco (IDI)
+<div align="center">
 
-¡Bienvenido al repositorio de la página web principal del Instituto de Inmunología Dr. Nicolás E. Bianco!
+<img src="./public/images/logo-idi-solo.webp" alt="Logotipo Instituto de Inmunología IDI - UCV" width="220" />
 
-Esta *landing page* ha sido diseñada con un único objetivo: **ser el punto de contacto más rápido y claro** entre nuestros pacientes y nuestro equipo. Es un portal de información esencial, no un entorno para pruebas técnicas.
+# Instituto de Inmunología "Dr. Nicolás E. Bianco Colmenares" (IDI - UCV)
 
-## ✨ Características Principales
+**Portal Informativo y Catálogo de Exámenes para Pacientes y Médicos**  
+*Facultad de Medicina · Universidad Central de Venezuela*
 
-Hemos priorizado la facilidad de uso, especialmente en dispositivos móviles, para que toda la información que necesitas esté al alcance de tu mano:
+[![Sitio Web Oficial](https://img.shields.io/badge/Sitio_Web-idiucv.vercel.app-1E1B6D?style=for-the-badge&logo=googlechrome&logoColor=white)](https://idiucv.vercel.app/)
+[![Instagram](https://img.shields.io/badge/Instagram-@idiucv1989-C81E1E?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/idiucv1989/?hl=es)
+[![Portal UCV](https://img.shields.io/badge/Portal_UCV-Facultad_de_Medicina-2563EB?style=for-the-badge&logo=academia&logoColor=white)](http://www.ucv.ve/organizacion/facultades/facultad-de-medicina/institutos/instituto-de-inmunologia/quienes-somos.html)
 
-### 📞 Contacto Instantáneo
+</div>
 
-Olvídate de copiar y pegar números. Con un solo clic o toque, puedes iniciar:
+---
 
-* Una **llamada telefónica** directa.
+## ¿Qué es este portal?
 
-* El envío de un **correo electrónico** a la dirección de contacto del instituto.
+Este es el sitio web informativo del **Instituto de Inmunología "Dr. Nicolás E. Bianco Colmenares" (IDI - UCV)**, el más joven entre los siete institutos de investigación de la Facultad de Medicina de la Universidad Central de Venezuela y centro de referencia nacional en diagnóstico inmunológico, investigación y docencia.
 
-### 🧪 Catálogo Completo de Exámenes
+La plataforma está diseñada con una estética clínica moderna, clara y accesible, pensada para que cualquier persona pueda consultar en segundos toda la información necesaria antes de acudir a nuestra sede, sin trámites complejos ni barreras.
 
-Mantenemos a nuestros pacientes completamente informados. La página incluye:
+---
 
-* Una **lista exhaustiva de todos los exámenes inmunológicos** que ofrece el instituto.
+## ¿Qué ofrece?
 
-* Detalles sobre cada prueba para que sepas exactamente qué implica tu examen.
+- **Catálogo Interactivo de Exámenes (+85 pruebas activas)**  
+  Búsqueda instantánea por nombre de la prueba, anticuerpo específico (como *ANA*, *NMDA-R*, *HLA*, *Perfil Celíaco*), especialidad o metodología, organizado en nuestras 4 áreas diagnósticas:
+  - **Inmunodiagnóstico** (autoanticuerpos, paneles autoinmunes, alergias específicas, inmunoglobulinas y complemento)
+  - **Citometría de Flujo** (subpoblaciones linfocitarias, marcadores de activación y pruebas funcionales)
+  - **Inmunogenética** (tipificación HLA, pruebas cruzadas pretrasplante, panel PRA y quimerismo)
+  - **Pruebas Virales** (serologías, cargas virales y perfiles de seguimiento)
 
-### 🧭 Ubicación y Horarios
+- **Mi Lista de Exámenes (Guía Personalizada de Preparación)**  
+  Herramienta interactiva que permite al paciente seleccionar los estudios de su orden médica y obtener un resumen consolidado listo para **copiar o imprimir**, indicando si requiere ayuno, los días recomendados para acudir en una sola visita, el tiempo estimado de entrega y los documentos a llevar.
 
-Sabemos que tu tiempo es valioso, por eso la página ofrece:
+- **Guía de Servicios (Consulta Especializada y Laboratorio Clínico)**  
+  Prerrequisitos detallados, paso a paso del proceso de atención, métodos de pago aceptados (Pago Móvil, débito, crédito y efectivo a tasa oficial BCV) y tiempos estimados de entrega.
 
-* **Horarios de atención** claros y actualizados.
+- **Horarios Unificados, Ubicación y Preguntas Frecuentes**  
+  Mapa interactivo con acceso directo a Google Maps en la Ciudad Universitaria de Caracas (UCV) y respuestas claras a las dudas más comunes de los pacientes.
 
-* Un **mapa de Google Maps integrado** para que puedas conocer nuestra dirección exacta y trazar la ruta más conveniente para llegar al instituto sin complicaciones.
+- **Historia e Identidad Institucional**  
+  Reseña del origen del instituto, su misión tripartita (investigación, docencia y servicio) y el legado académico y científico de su fundador, el **Dr. Nicolás E. Bianco Colmenares (1947 – 2021)**.
 
-## 🚀 Proyecciones y Adiciones Futuras
+---
 
-Estamos comprometidos con la mejora continua de nuestro portal web para servirte mejor. Estos son algunos de los aditivos que planeamos incorporar próximamente:
+## ¿A quién va dirigido?
 
-* **Preguntas Frecuentes (FAQ):** Una sección dedicada a responder las dudas más comunes de nuestros pacientes sobre preparativos de exámenes y servicios.
+- **Pacientes y familiares** que necesitan confirmar requisitos de ayuno, horarios de toma de muestras, retiro de resultados, ubicación y preparación antes de su visita.
+- **Médicos tratantes y especialistas** que desean consultar la disponibilidad de pruebas inmunológicas especializadas, metodologías y paneles diagnósticos ofrecidos por el instituto.
+- **Comunidad universitaria y público general** interesado en conocer la labor clínica, docente y científica del IDI-UCV.
 
-* **Formularios de Cita Simplificados:** Facilitar la solicitud de citas o información específica directamente desde la web.
+---
 
-* **Información Detallada sobre el Equipo:** Presentación de nuestros especialistas y profesionales.
+## Horarios de Atención
 
-## 👥 Enfoque del Repositorio
+| Servicio | Días | Horario |
+| :--- | :--- | :--- |
+| **Toma de Muestras (General)** | Lunes a Viernes | 7:00 AM – 10:00 AM |
+| **Citometría de Flujo** | Lunes a Jueves | 7:00 AM – 10:00 AM |
+| **Citas para Triaje** | Lunes a Jueves | 8:00 AM – 10:00 AM |
+| **Atención al Público y Retiro de Resultados** | Lunes a Viernes | 7:00 AM – 12:00 PM |
 
-Este repositorio es **puramente informativo** y sirve como un archivo histórico y de referencia para la construcción y evolución de la *landing page* del IDI. No está destinado para *testing* o uso por parte de usuarios finales/desarrolladores externos.
+> *Algunos estudios especializados requieren solicitud previa por correo electrónico. Consulta la ficha de cada prueba en el catálogo antes de tu visita.*
+
+---
+
+## Contacto, Redes y Enlaces Oficiales
+
+- **Sitio Web:** [idiucv.vercel.app](https://idiucv.vercel.app/)
+- **Instagram:** [@idiucv1989](https://www.instagram.com/idiucv1989/?hl=es)
+- **Portal UCV:** [Instituto de Inmunología — Facultad de Medicina UCV](http://www.ucv.ve/organizacion/facultades/facultad-de-medicina/institutos/instituto-de-inmunologia/quienes-somos.html)
+- **Correo Electrónico:** [laboratorio.idiucv@gmail.com](mailto:laboratorio.idiucv@gmail.com)
+- **Teléfonos Locales:** `0212-6053509` / `0212-6053429` *(líneas locales sin servicio de WhatsApp)*
+- **Ubicación:** Instituto de Inmunología, Facultad de Medicina, Ciudad Universitaria de Caracas (UCV), Los Chaguaramos, Caracas, Venezuela — [Ver en Google Maps](https://www.google.com/maps/search/?api=1&query=Instituto+de+Inmunologia+Dr.+Nicolas+E.+Bianco+Colmenares+IDI+UCV+Caracas)
+
+---
+
+<div align="center">
+  <sub>© Instituto de Inmunología "Dr. Nicolás E. Bianco Colmenares" (IDI - UCV) · Facultad de Medicina, Universidad Central de Venezuela.</sub>
+</div>
