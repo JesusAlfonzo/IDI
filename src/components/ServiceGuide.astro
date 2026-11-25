@@ -1,0 +1,218 @@
+---
+import { SITE, type ScheduleItem } from "@data/site";
+
+interface StepItem {
+  title: string;
+  detail: string;
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  prerequisites: string[];
+  steps: StepItem[];
+  schedule: ScheduleItem[];
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  prerequisites,
+  steps,
+  schedule,
+  ctaLabel,
+  ctaHref,
+} = Astro.props;
+---
+
+<section class="bg-slate-50 border-b border-slate-200/80 py-10 sm:py-14">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav aria-label="Volver" class="mb-6">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-idi-navy transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver al inicio
+      </a>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <p class="text-xs font-bold uppercase tracking-widest text-clinical-blue mb-2">
+          {eyebrow}
+        </p>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight">
+          {title}
+        </h1>
+        <p class="mt-4 text-lg text-slate-600 leading-relaxed">
+          {description}
+        </p>
+      </div>
+
+      {
+        ctaLabel && ctaHref && (
+          <a
+            href={ctaHref}
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-idi-navy text-white text-sm font-semibold hover:bg-idi-navy-light transition-colors shrink-0"
+          >
+            {ctaLabel}
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Columna Principal: Prerrequisitos + Pasos -->
+    <div class="lg:col-span-7 space-y-8">
+      <!-- Prerrequisitos -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-idi-navy flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Prerrequisitos</h2>
+            <p class="text-xs text-slate-500">Asegúrate de cumplir con estos puntos antes de tu visita</p>
+          </div>
+        </div>
+
+        <ul class="space-y-3">
+          {
+            prerequisites.map((req) => (
+              <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                <svg class="w-5 h-5 text-clinical-blue shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>{req}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Pasos del proceso -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-idi-navy flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Pasos del Proceso</h2>
+            <p class="text-xs text-slate-500">Qué esperar al llegar a nuestras instalaciones</p>
+          </div>
+        </div>
+
+        <ol class="space-y-4">
+          {
+            steps.map((step, index) => (
+              <li class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="w-7 h-7 rounded-full bg-idi-navy text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">{step.title}</h3>
+                  <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">{step.detail}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+
+    <!-- Columna Lateral: Horarios, Pagos y Contacto -->
+    <aside class="lg:col-span-5 space-y-6">
+      <!-- Horarios -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-idi-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Horario de Atención
+        </h2>
+        <div class="divide-y divide-slate-100">
+          {
+            schedule.map((item) => (
+              <div class="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-900">{item.label}</p>
+                  <p class="text-xs text-slate-500">{item.days}</p>
+                </div>
+                <span class="text-sm font-bold text-idi-navy shrink-0">{item.time}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Métodos de Pago -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-idi-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          Métodos de Pago
+        </h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+          {
+            SITE.paymentMethods.map((method) => (
+              <li class="flex items-center gap-2 text-sm text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>{method}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="text-xs text-slate-600 bg-blue-50/70 border border-blue-100 rounded-lg px-3.5 py-2.5">
+          {SITE.paymentNote}
+        </p>
+      </div>
+
+      <!-- Contacto -->
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Contacto Directo</h2>
+        <div class="space-y-2 text-sm">
+          {
+            SITE.contact.phones.map((phone) => (
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">{phone.label}</span>
+                <a href={phone.href} class="font-bold text-idi-navy hover:text-clinical-blue">
+                  {phone.display}
+                </a>
+              </div>
+            ))
+          }
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <span class="text-slate-600 shrink-0">Correo</span>
+            <a
+              href={`mailto:${SITE.contact.email}`}
+              class="font-bold text-idi-navy hover:text-clinical-blue break-all text-right"
+            >
+              {SITE.contact.email}
+            </a>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 pt-2 border-t border-slate-200/80">
+          {SITE.contact.phoneNote}
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

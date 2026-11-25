@@ -1,199 +1,51 @@
 ---
 import Layout from "@layouts/Layout.astro";
-import Nav from "@components/Nav.astro";
-import Divider from "@components/Divider.astro";
+import ServiceGuide from "@components/ServiceGuide.astro";
+import { SITE } from "@data/site";
 
-// Datos del Servicio (Para Consulta.astro)
-const serviceData = {
-  title: "Servicio de Laboratorio Clínico",
-  description:
-    "Ofrecemos una amplia gama de pruebas inmunológicas y hematológicas con tecnología de vanguardia y personal altamente calificado.",
-  prerequisites: [
-    "Cédula de identidad laminada.",
-    "Ayuno de 8 horas, dependiendo del tipo de examen.",
-    "Si aplica, suspender medicamentos según indicación médica (especialmente en pruebas de alergia).",
-  ],
-  stepByStep: [
-    "Recepción y Registro: Presenta tus documentos en la taquilla.",
-    "Verificación de Requisitos: Nuestro personal revisará que cumplas con todos los prerequisitos (ayuno, orden, etc.).",
-    "Toma de Muestra: Pasarás al área de toma de muestra. Proceso rápido y seguro.",
-    "Pago: Realiza el pago del servicio en caja.",
-    "Retiro de Resultados: Los resultados estarán disponibles en la fecha indicada. Puedes retirarlos personalmente o descargarlos en línea.",
-  ],
-  schedule: [
-    { day: "Lunes a Viernes", time: "7:00 AM - 12:00 PM" },
-    { day: "Toma de muestras", time: "7:00 AM - 12:00 PM" },
-    { day: "Entrega de Resultados", time: "7:00 AM - 12:00 PM" },
-  ],
-  contactInfo: {
-    phone: "0212-6053509 / 0212-6053429",
-    email: "laboratorio.idiucv@gmail.com",
+const prerequisites = [
+  "Cédula de identidad laminada.",
+  "Orden médica original con los estudios solicitados.",
+  "Ayuno de 8 horas cuando el tipo de examen lo requiera (puedes verificarlo en nuestro Catálogo de Exámenes).",
+  "Suspender medicamentos únicamente si existe indicación médica previa (especialmente en pruebas de alergia).",
+];
+
+const steps = [
+  {
+    title: "Recepción y registro",
+    detail: "Presenta tu cédula y orden médica en la taquilla de laboratorio dentro del horario de toma de muestras.",
   },
-};
+  {
+    title: "Verificación de requisitos",
+    detail: "Nuestro personal confirmará ayuno, tipo de muestra y disponibilidad según el área diagnóstica.",
+  },
+  {
+    title: "Toma de muestra",
+    detail: "Pasarás al área de toma de muestras para un procedimiento seguro realizado por personal calificado.",
+  },
+  {
+    title: "Pago del servicio",
+    detail: "Realiza el pago en caja mediante Pago Móvil, débito, crédito o efectivo a tasa oficial BCV.",
+  },
+  {
+    title: "Retiro o recepción de resultados",
+    detail: "Retira tus resultados físicos en sede (7:00 AM – 12:00 PM) o recíbelos por vía digital en la fecha indicada.",
+  },
+];
 ---
 
-<Layout title={`IDI - ${serviceData.title}`}>
-  <Nav />
-  <main class="container mx-auto px-4 pt-24 pb-20 animate-blurred-fade-in">
-    {/* Botón Volver al inicio */}
-    <nav class="mb-6">
-      <a href="/" class="group flex items-center text-slate-500 font-bold hover:text-indigo-600 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-        Volver al inicio
-      </a>
-    </nav>
-
-    {/* Seccion 1: Header */}
-    <header class="text-center py-4">
-      <h1
-        class="text-5xl font-extrabold leading-none md:text-6xl lg:text-7xl text-blue-600"
-      >
-        {serviceData.title}
-      </h1>
-      <p class="mt-6 text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto">
-        {serviceData.description}
-      </p>
-    </header>
-
-    {/* Seccion 2: Divider */}
-    <div class="py-8">
-      <Divider title="Organiza tu visita" />
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-y-12 lg:gap-x-20">
-      {/* Seccion 3: Prerequisitos y Pagos */}
-      <section id="columna-izquierda" class="py-8 space-y-8">
-        {/* 3.1 PREREQUISITOS */}
-        <div>
-          <h2 class="text-4xl font-extrabold text-gray-700 pb-2 mb-6">
-            Prerequisitos
-          </h2>
-          <div
-            class="bg-blue-50/70 p-6 rounded-xl space-y-4 border border-gray-200"
-          >
-            <p class="font-semibold text-lg text-blue-700">
-              Asegúrate de traer:
-            </p>
-            <ul class="space-y-3 list-disc list-inside text-gray-600 text-lg">
-              {
-                serviceData.prerequisites.map((req) => (
-                  <li>
-                    <span class="font-medium text-gray-700">{req}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-        </div>
-
-        {/* 3.2 MÉTODOS DE PAGO */}
-        <div>
-          <h2 class="text-4xl font-extrabold text-gray-700 pb-2 mb-6">Pagos</h2>
-          <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3
-              class="text-2xl font-bold text-green-700 mb-4 flex items-center gap-2"
-            >
-              <span>💳</span> Métodos de Pago
-            </h3>
-
-            <ul class="space-y-3 text-gray-600 text-lg mb-6">
-              <li class="flex items-center gap-2">
-                <span class="text-green-600 font-bold">✓</span>
-                <span>Pago Móvil</span>
-              </li>
-              <li class="flex items-center gap-2">
-                <span class="text-green-600 font-bold">✓</span>
-                <span>Tarjeta de Débito</span>
-              </li>
-              <li class="flex items-center gap-2">
-                <span class="text-green-600 font-bold">✓</span>
-                <span>Tarjeta de Crédito</span>
-              </li>
-              <li class="flex items-center gap-2">
-                <span class="text-green-600 font-bold">✓</span>
-                <span>Efectivo (Bs, $, €)</span>
-              </li>
-            </ul>
-
-            <div
-              class="bg-green-50 border border-green-200 rounded-lg p-3 text-center"
-            >
-              <p class="text-green-800 font-bold text-sm">
-                ⚠️ Tasa Banco Central de Venezuela (BCV)
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Seccion 4: Pasos */}
-      <section id="pasos" class="py-8 space-y-6">
-        <h2 class="text-4xl font-extrabold text-gray-700 pb-2 mb-6">
-          Pasos del Proceso
-        </h2>
-        <div class="bg-indigo-50/70 p-6 rounded-xl border border-gray-200">
-          <ol class="space-y-6 text-gray-600 text-lg">
-            {
-              serviceData.stepByStep.map((step, index) => (
-                <li class="p-4 rounded-lg bg-white/70 border border-gray-200">
-                  <span class="font-bold text-xl text-blue-700 mr-2">
-                    {index + 1}.
-                  </span>
-                  <span class="text-gray-700">{step}</span>
-                </li>
-              ))
-            }
-          </ol>
-        </div>
-      </section>
-
-      {/* Seccion 5: Horarios y Contacto */}
-      <section id="horarios-contacto" class="py-8 space-y-8">
-        <h2 class="text-4xl font-extrabold text-gray-700 pb-2 mb-6">
-          Horarios y Contacto
-        </h2>
-
-        {/* 5.1 HORARIOS */}
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h3
-            class="text-2xl font-bold text-indigo-700 mb-4 flex items-center gap-2"
-          >
-            <span>📅</span> Horario de Atención
-          </h3>
-          <ul class="space-y-4 text-gray-600 text-lg">
-            {
-              serviceData.schedule.map((item) => (
-                <li class="flex justify-between border-b border-gray-200 pb-3 last:border-b-0">
-                  <span class="font-semibold text-gray-700">{item.day}</span>
-                  <span class="text-blue-700 font-bold">{item.time}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        {/* 5.2 CONTACTO */}
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h3
-            class="text-2xl font-bold text-blue-700 mb-4 flex items-center gap-2"
-          >
-            <span>📞</span> Contáctanos
-          </h3>
-          <p class="text-lg font-medium text-gray-700">Teléfonos:</p>
-          <span class="text-lg font-bold text-blue-700 block mb-4"
-            >{serviceData.contactInfo.phone}</span
-          >
-          <p class="text-lg font-medium text-gray-700">Email:</p>
-          <a
-            href={`mailto:${serviceData.contactInfo.email}`}
-            class="text-lg font-bold text-blue-700 hover:underline break-all"
-          >
-            {serviceData.contactInfo.email}
-          </a>
-        </div>
-      </section>
-    </div>
-  </main>
+<Layout
+  title="Servicio de Laboratorio Clínico | IDI - UCV"
+  description="Conoce los requisitos, pasos, horarios y métodos de pago del Laboratorio Clínico Especializado del IDI-UCV."
+>
+  <ServiceGuide
+    eyebrow="Diagnóstico Especializado · IDI-UCV"
+    title="Servicio de Laboratorio Clínico"
+    description="Ofrecemos pruebas especializadas en inmunodiagnóstico, citometría de flujo, inmunogenética y biología molecular con personal altamente calificado."
+    prerequisites={prerequisites}
+    steps={steps}
+    schedule={SITE.schedules.laboratorio}
+    ctaLabel="Explorar Catálogo de Exámenes"
+    ctaHref="/examenes"
+  />
 </Layout>
