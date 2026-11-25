@@ -1,0 +1,79 @@
+---
+import { SITE } from "@data/site";
+
+const { active, id, type, title, message, ctaLabel, ctaHref } = SITE.announcement;
+const isWarning = type === "warning";
+---
+
+{
+  active && (
+    <div
+      id="idi-announcement-banner"
+      data-announcement-id={id}
+      role="region"
+      aria-label="Aviso institucional"
+      class:list={[
+        "no-print border-b text-sm transition-all",
+        isWarning
+          ? "bg-amber-50 border-amber-200 text-amber-950"
+          : "bg-idi-navy text-white border-idi-navy-light/40",
+      ]}
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span
+            class:list={[
+              "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide",
+              isWarning
+                ? "bg-amber-200/80 text-amber-900"
+                : "bg-white/15 text-white",
+            ]}
+          >
+            {title}
+          </span>
+          <p class="leading-snug">{message}</p>
+          {ctaLabel && ctaHref && (
+            <a
+              href={ctaHref}
+              class:list={[
+                "font-semibold underline underline-offset-4 hover:opacity-80",
+                isWarning ? "text-amber-900" : "text-blue-200",
+              ]}
+            >
+              {ctaLabel} →
+            </a>
+          )}
+        </div>
+        <button
+          id="dismiss-announcement-btn"
+          type="button"
+          aria-label="Cerrar aviso"
+          class="shrink-0 p-1 rounded-md hover:bg-black/10 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script is:inline>
+  function initAnnouncementBanner() {
+    const banner = document.getElementById("idi-announcement-banner");
+    if (!banner) return;
+    const id = banner.getAttribute("data-announcement-id");
+    if (sessionStorage.getItem(`idi-banner-dismissed-${id}`) === "true") {
+      banner.style.display = "none";
+      return;
+    }
+    const closeBtn = document.getElementById("dismiss-announcement-btn");
+    closeBtn?.addEventListener("click", () => {
+      banner.style.display = "none";
+      sessionStorage.setItem(`idi-banner-dismissed-${id}`, "true");
+    });
+  }
+  initAnnouncementBanner();
+  document.addEventListener("astro:after-swap", initAnnouncementBanner);
+</script>
