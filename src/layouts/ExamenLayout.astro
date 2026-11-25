@@ -1,90 +1,234 @@
 ---
-import Layout from '@layouts/Layout.astro';
-import Nav from '@components/Nav.astro';
-import '@styles/global.css';
+import Layout from "@layouts/Layout.astro";
+import { SITE, cleanDescription, getDeliveryTime, getSampleDays, requiresFasting } from "@data/site";
 
-const { 
-    title, 
-    description, 
-    category,
-    tipoExamen,
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  tipoExamen: string;
+  ayuno?: boolean;
+  entregaDias?: number;
+  metodo?: string;
+  sustrato?: string;
+  muestra?: string;
+  horarioEspecial?: string;
+}
+
+const {
+  slug,
+  title,
+  description,
+  category,
+  tipoExamen,
+  ayuno,
+  entregaDias,
+  horarioEspecial,
 } = Astro.props;
+
+const cleanDesc = cleanDescription(description);
+const deliveryTime = getDeliveryTime(tipoExamen, entregaDias);
+const needsFasting = requiresFasting(category, ayuno);
+const sampleSchedule = horarioEspecial || getSampleDays(category);
 ---
 
-<Layout title={`${title} | Centro Médico`}>
-    <Nav />
-    
-    <main class="min-h-screen bg-slate-50 pt-30 pb-20 animate-blurred-fade-in">
-        <article class="max-w-4xl mx-auto px-4">
-            
-            <nav class="mb-6 flex items-center justify-between">
-                <a href="/examenes" class="group flex items-center text-slate-500 font-bold hover:text-indigo-600 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                    Volver a Exámenes
-                </a>
-                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase bg-indigo-100 text-indigo-700 border border-indigo-200">
-                    {category}
-                </span>
-            </nav>
+<Layout title={title} description={cleanDesc}>
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 print:max-w-none print:px-0 print:py-0">
+    <!-- Membrete oficial visible únicamente al imprimir / exportar PDF -->
+    <div class="hidden print:block mb-5">
+      <div class="flex items-center justify-between gap-6 pb-3 border-b-2 border-idi-navy">
+        <div class="flex items-center gap-3.5">
+          <img
+            src="/images/logo-idi-solo.webp"
+            alt="Logo IDI"
+            width="72"
+            height="36"
+            class="h-9 w-auto shrink-0"
+          />
+          <div class="border-l border-slate-300 pl-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-idi-navy leading-tight">
+              {SITE.name}
+            </p>
+            <p class="text-[10px] text-slate-600 mt-0.5">
+              {SITE.tagline} · {SITE.shortName}
+            </p>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-idi-navy">
+            Ficha de Examen
+          </p>
+          <p class="text-[10px] text-slate-500 mt-0.5">{category}</p>
+        </div>
+      </div>
+      <div class="h-0.5 w-20 bg-idi-crimson"></div>
+    </div>
 
-            <header class="mb-10">
-                <h1 class="text-4xl md:text-6xl font-black text-slate-900 tracking-tight mb-6 leading-[1.1]">
-                    {title}
-                </h1>
-                <p class="text-xl md:text-2xl text-slate-600 leading-relaxed border-l-4 border-indigo-500 pl-6 italic">
-                    {description}
-                </p>
-            </header>
+    <!-- Breadcrumb y categoría -->
+    <nav aria-label="Ruta de navegación" class="no-print mb-8 flex flex-wrap items-center justify-between gap-3">
+      <a
+        href="/examenes"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-idi-navy transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver al catálogo
+      </a>
 
-            <section class="mb-12" style="display: none;">
-                <div class="inline-flex items-center space-x-4 bg-white p-5 pr-10 rounded-2xl shadow-sm border border-slate-200">
-                    <div class="bg-blue-50 p-3 rounded-xl">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Metodología / Tipo</p>
-                        <p class="text-xl font-extrabold text-slate-800">{tipoExamen}</p>
-                    </div>
-                </div>
-            </section>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-idi-navy border border-blue-100">
+        {category}
+      </span>
+    </nav>
 
-            <div class="bg-white rounded-[2rem] p-8 md:p-14 shadow-sm border border-slate-200/60">
-                <div class="prose prose-indigo prose-lg max-w-none 
-                    prose-headings:text-slate-900 prose-headings:font-bold
-                    prose-p:text-slate-600 prose-p:leading-relaxed
-                    prose-strong:text-slate-900
-                    prose-li:text-slate-600">
-                    <slot /> 
-                </div>
-            </div>
+    <!-- Cabecera del examen -->
+    <div class="mb-8 print:mb-5">
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl print:text-2xl font-extrabold text-slate-900 leading-tight">
+        {title}
+      </h1>
+      <p class="mt-4 print:mt-2 text-lg print:text-sm text-slate-600 leading-relaxed">
+        {cleanDesc}
+      </p>
 
-            <footer class="mt-16 flex justify-end border-t border-slate-200 pt-10">
-                <a href="/#contacto">
-                    <button class="w-full sm:w-auto px-10 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all active:scale-95">
-                        AGENDAR CITA
-                    </button>
-                </a>
-            </footer>
-            
-        </article>
-    </main>
+      <!-- Acciones rápidas -->
+      <div class="no-print mt-6 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-toggle-exam
+          data-exam-slug={slug}
+          data-exam-title={title}
+          data-exam-category={category}
+          data-exam-delivery={deliveryTime}
+          data-exam-ayuno={needsFasting ? "true" : "false"}
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-idi-navy/40 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span data-toggle-label>Agregar a mi lista</span>
+        </button>
+
+        <button
+          type="button"
+          id="download-single-exam-pdf-btn"
+          data-pdf-slug={slug}
+          data-pdf-title={title}
+          data-pdf-description={cleanDesc}
+          data-pdf-category={category}
+          data-pdf-tipo={tipoExamen}
+          data-pdf-delivery={deliveryTime}
+          data-pdf-fasting={needsFasting ? "true" : "false"}
+          data-pdf-schedule={sampleSchedule}
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-idi-navy text-white text-sm font-semibold hover:bg-idi-navy-light transition-colors cursor-pointer disabled:opacity-60"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span id="download-single-exam-pdf-label">Descargar PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ficha técnica rápida -->
+    <section
+      aria-label="Resumen técnico del examen"
+      class="print-avoid-break grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-3.5 print:gap-2.5 mb-8 print:mb-5"
+    >
+      <div class="p-4 print:p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] print:text-[9px] font-bold uppercase tracking-wider text-slate-500">Tipo / Metodología</p>
+        <p class="text-sm print:text-xs font-bold text-slate-900 mt-1">{tipoExamen}</p>
+      </div>
+      <div class="p-4 print:p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] print:text-[9px] font-bold uppercase tracking-wider text-slate-500">Entrega Estimada</p>
+        <p class="text-sm print:text-xs font-bold text-idi-navy mt-1">{deliveryTime}</p>
+      </div>
+      <div class="p-4 print:p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] print:text-[9px] font-bold uppercase tracking-wider text-slate-500">Preparación</p>
+        <p class="text-sm print:text-xs font-bold text-slate-900 mt-1">
+          {needsFasting ? "Requiere ayuno (8 h)" : "Sin ayuno estricto"}
+        </p>
+      </div>
+      <div class="p-4 print:p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] print:text-[9px] font-bold uppercase tracking-wider text-slate-500">Toma de Muestra</p>
+        <p class="text-sm print:text-xs font-bold text-slate-900 mt-1">{sampleSchedule}</p>
+      </div>
+    </section>
+
+    <!-- Contenido Markdown y bloques de requisitos/contacto -->
+    <div class="bg-white rounded-2xl p-6 sm:p-10 print:p-0 border border-slate-200 print:border-0 shadow-xs print:shadow-none">
+      <div
+        id="exam-markdown-content"
+        class="prose prose-slate prose-lg print:prose-sm max-w-none
+          prose-headings:font-bold prose-headings:text-slate-900
+          prose-h2:text-xl print:prose-h2:text-base prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-200 prose-h2:mt-8 print:prose-h2:mt-5 prose-h2:first:mt-0
+          prose-p:text-slate-600 prose-p:leading-relaxed
+          prose-strong:text-slate-900
+          prose-li:text-slate-600"
+      >
+        <slot />
+      </div>
+    </div>
+
+    <!-- Pie institucional solo en impresión -->
+    <p class="hidden print:flex items-center justify-between mt-6 pt-2.5 border-t border-slate-200 text-[9px] text-slate-500">
+      <span>Documento informativo generado desde idiucv.vercel.app · {SITE.address.line1}, UCV.</span>
+      <span class="font-semibold text-idi-navy">{SITE.shortName}</span>
+    </p>
+  </article>
 </Layout>
 
-<style is:global>
-    /* Suavizado para tipografías modernas */
-    html {
-        -webkit-font-smoothing: antialiased;
-        scroll-behavior: smooth;
-    }
+<script>
+  function bindSingleExamPdfButton() {
+    const btn = document.getElementById("download-single-exam-pdf-btn") as HTMLButtonElement | null;
+    if (!btn || btn.dataset.bound === "true") return;
+    btn.dataset.bound = "true";
 
-    /* Mejora de legibilidad en el slot de Markdown */
-    .prose h2 {
-        margin-top: 2em;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px solid #e2e8f0;
-    }
-</style>
+    btn.addEventListener("click", async () => {
+      const label = document.getElementById("download-single-exam-pdf-label");
+      btn.disabled = true;
+      if (label) label.textContent = "Generando PDF...";
+
+      try {
+        const container = document.getElementById("exam-markdown-content");
+        const sections: Array<{ type: "h2" | "h3" | "p" | "li"; text: string }> = [];
+
+        if (container) {
+          for (const child of Array.from(container.children)) {
+            if (child.tagName === "HR" || child.classList.contains("not-prose")) break;
+            if (child.tagName === "H2") {
+              sections.push({ type: "h2", text: (child.textContent || "").trim() });
+            } else if (child.tagName === "H3") {
+              sections.push({ type: "h3", text: (child.textContent || "").trim() });
+            } else if (child.tagName === "P") {
+              sections.push({ type: "p", text: (child.textContent || "").trim() });
+            } else if (child.tagName === "UL" || child.tagName === "OL") {
+              child.querySelectorAll("li").forEach((li) => {
+                sections.push({ type: "li", text: (li.textContent || "").trim() });
+              });
+            }
+          }
+        }
+
+        const { downloadSingleExamPDF } = await import("@lib/pdfGenerator");
+        await downloadSingleExamPDF({
+          slug: btn.dataset.pdfSlug || "examen",
+          title: btn.dataset.pdfTitle || "",
+          description: btn.dataset.pdfDescription || "",
+          category: btn.dataset.pdfCategory || "",
+          tipoExamen: btn.dataset.pdfTipo || "",
+          deliveryTime: btn.dataset.pdfDelivery || "",
+          needsFasting: btn.dataset.pdfFasting === "true",
+          sampleSchedule: btn.dataset.pdfSchedule || "",
+          sections,
+        });
+      } finally {
+        btn.disabled = false;
+        if (label) label.textContent = "Descargar PDF";
+      }
+    });
+  }
+
+  bindSingleExamPdfButton();
+  document.addEventListener("astro:page-load", bindSingleExamPdfButton);
+</script>

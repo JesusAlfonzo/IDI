@@ -1,93 +1,87 @@
 ---
-import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
+import { getCollection, render, type CollectionEntry } from "astro:content";
 import ExamenLayout from "@layouts/ExamenLayout.astro";
+import { SITE, requiresFasting, getSampleDays } from "@data/site";
 
-// Tipado seguro
 type ExamenEntry = CollectionEntry<"examenes">;
 
-// 1. FUNCIÓN getStaticPaths
 export async function getStaticPaths() {
   const examenes = await getCollection("examenes");
 
   return examenes.map((examen) => ({
-    params: { slug: examen.id.replace(/\.md$/, '') },
+    params: { slug: examen.id.replace(/\.md$/, "") },
     props: { examen },
   }));
 }
 
-// 2. Componente de la página
 const { examen } = Astro.props as { examen: ExamenEntry };
 
 if (examen.data.disabled) {
-  return Astro.redirect('/examenes?mensaje=examen-desactivado');
+  return Astro.redirect("/examenes?mensaje=examen-desactivado");
 }
 
 const { Content } = await render(examen);
-
-// 3. Lógica para requisitos específicos
-// ¡IMPORTANTE! Se usan las categorías en minúsculas que SÍ requieren ayunas.
-const CATEGORIAS_CON_AYUNAS = [
-  "citometría", // Corresponde a 'Citometría'
-  "Pruebas Virales", // Corresponde a 'Pruebas Virales'
-  "inmunodiagnóstico", // Corresponde a 'Inmunodiagnóstico'
-];
-
-// Se accede a examen.data.category y se convierte a minúsculas para la comparación.
-const categoriaExamen = examen.data.category?.toLowerCase() || "";
-const necesitaAyunas = CATEGORIAS_CON_AYUNAS.includes(categoriaExamen);
+const slug = examen.id.replace(/\.md$/, "");
+const necesitaAyunas = requiresFasting(examen.data.category, examen.data.ayuno);
+const horarioMuestra = examen.data.horarioEspecial || getSampleDays(examen.data.category);
 ---
 
-<ExamenLayout {...examen.data}>
-  {/* Seccion 1: Contenido del Examen (Markdown) */}
+<ExamenLayout slug={slug} {...examen.data}>
   <Content />
 
-  {/* Seccion 2: Separador */}
-  <hr class="my-8 border-gray-300" />
+  <hr class="my-8 border-slate-200" />
 
-  {/* Seccion 3: Requisitos Especiales (si aplica) */}
   {
     necesitaAyunas && (
-      <div class="bg-yellow-100 p-4 rounded-lg border-l-4 border-yellow-500 mb-6">
-        <h3 class="text-xl font-semibold text-yellow-800 mb-2">
+      <div class="not-prose bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
+        <h3 class="text-base font-bold text-amber-950 mb-2">
           Requisitos de Preparación Importantes
         </h3>
-        <ul class="list-disc list-inside text-yellow-700">
-          <li>El paciente debe asistir **en ayunas** para este estudio.</li>
+        <ul class="space-y-1.5 text-sm text-amber-900 list-disc list-inside">
           <li>
-            Horario de atención para la toma de muestra: **7:00 a 10:00 AM**.
+            El paciente debe asistir <strong>en ayunas (8 horas)</strong> para este estudio.
+          </li>
+          <li>
+            Horario de toma de muestra: <strong>{horarioMuestra}</strong>.
+          </li>
+          <li>
+            Presentar <strong>cédula de identidad laminada</strong> y orden médica original.
           </li>
         </ul>
       </div>
     )
   }
 
-  {/* Seccion 4: Información de Contacto */}
-  <div class="p-4 border border-gray-200 rounded-lg bg-gray-50 mt-6">
-    <h3 class="text-xl font-semibold text-indigo-700 mb-3">
+  <div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
+    <h3 class="text-base font-bold text-idi-navy mb-2">
       Información de Contacto y Citas
     </h3>
-    <p class="mb-2">Para consultas, citas o confirmación de requisitos:</p>
-    <ul class="space-y-1">
-      <li class="flex items-center">
-        <span class="font-medium mr-2">Teléfono 1:</span>
-        <a href="tel:02126053509" class="text-indigo-600 hover:underline"
-          >0212-6053509</a
-        >
-      </li>
-      <li class="flex items-center">
-        <span class="font-medium mr-2">Teléfono 2:</span>
-        <a href="tel:02126053508" class="text-indigo-600 hover:underline"
-          >0212-6053429</a
-        >
-      </li>
-      <li class="flex items-center">
-        <span class="font-medium mr-2">Correo Electrónico:</span>
+    <p class="text-sm text-slate-600 mb-4">
+      Para consultas, confirmación de requisitos o solicitud de citas especiales:
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+      {
+        SITE.contact.phones.map((phone) => (
+          <div>
+            <p class="text-xs text-slate-500">{phone.label}</p>
+            <a href={phone.href} class="font-bold text-slate-900 hover:text-clinical-blue">
+              {phone.display}
+            </a>
+          </div>
+        ))
+      }
+      <div>
+        <p class="text-xs text-slate-500">Correo Electrónico</p>
         <a
-          href="mailto:laboratorio.idiucv@gmail.com"
-          class="text-indigo-600 hover:underline"
-          >laboratorio.idiucv@gmail.com</a
+          href={`mailto:${SITE.contact.email}`}
+          class="font-bold text-slate-900 hover:text-clinical-blue break-all"
         >
-      </li>
-    </ul>
+          {SITE.contact.email}
+        </a>
+      </div>
+    </div>
+    <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-200/80">
+      {SITE.contact.phoneNote}
+    </p>
   </div>
 </ExamenLayout>

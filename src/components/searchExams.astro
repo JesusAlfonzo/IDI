@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { cleanDescription, getDeliveryTime, requiresFasting } from "@data/site";
 
 interface Props {
   allExamenes: CollectionEntry<"examenes">[];
@@ -7,294 +8,182 @@ interface Props {
 
 const { allExamenes } = Astro.props;
 
-// Convertimos la lista de exámenes en una cadena JSON para pasarla a JavaScript
-const examenesJson = JSON.stringify(
-  allExamenes.map((examen) => ({
-    title: examen.data.title,
-    description: examen.data.description,
-    category: examen.data.category,
-    tipoExamen: examen.data.tipoExamen,
-    price: examen.data.price,
-    slug: examen.id.replace(/\.md$/, ''),
-  }))
+const examenesData = allExamenes
+  .map((examen) => {
+    const slug = examen.id.replace(/\.md$/, "");
+    return {
+      title: examen.data.title,
+      description: cleanDescription(examen.data.description),
+      category: examen.data.category,
+      tipoExamen: examen.data.tipoExamen,
+      delivery: getDeliveryTime(examen.data.tipoExamen, examen.data.entregaDias),
+      ayuno: requiresFasting(examen.data.category, examen.data.ayuno),
+      slug,
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title, "es"));
+
+const categoryCounts = examenesData.reduce(
+  (acc, item) => {
+    acc[item.category] = (acc[item.category] || 0) + 1;
+    return acc;
+  },
+  {} as Record<string, number>
 );
 
-// Obtener categorías únicas para los filtros
-const categories = [
-  ...new Set(allExamenes.map((examen) => examen.data.category)),
-].sort();
-const tiposExamen = [
-  ...new Set(allExamenes.map((examen) => examen.data.tipoExamen)),
-].sort();
-const minPrice = Math.min(...allExamenes.map((examen) => examen.data.price));
-const maxPrice = Math.max(...allExamenes.map((examen) => examen.data.price));
+const categories = Object.keys(categoryCounts).sort();
+const tiposExamen = [...new Set(examenesData.map((e) => e.tipoExamen))].sort((a, b) =>
+  a.localeCompare(b, "es")
+);
+
+const examenesJson = JSON.stringify(examenesData);
 ---
 
-<div id="search-container" class="mb-12">
-  <div class="relative max-w-4xl mx-auto mb-8">
-    <div class="relative">
-      <input
-        type="text"
-        id="search-input"
-        placeholder="Buscar por nombre del examen..."
-        class="w-full p-4 pl-12 pr-16 text-lg border-2 border-indigo-300 rounded-xl focus:ring-4 focus:ring-indigo-200 focus:border-indigo-500 transition duration-150 shadow-md"
-        autocomplete="off"
-      />
-      <svg
-        class="absolute left-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-indigo-400"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-      </svg>
-
-      <button
-        id="clear-search"
-        class="absolute right-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-400 hover:text-gray-600 transition duration-150 hidden"
-        title="Limpiar búsqueda"
-      >
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M6 18L18 6M6 6l12 12"></path>
-        </svg>
-      </button>
-    </div>
-
-    <div id="search-loading" class="hidden mt-2 text-center">
-      <div class="inline-flex items-center text-indigo-600">
+<div id="catalog-explorer" class="space-y-6">
+  <!-- Barra de búsqueda y filtro por tipo -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <div class="md:col-span-7 relative">
         <svg
-          class="animate-spin -ml-1 mr-3 h-5 w-5 text-indigo-600"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            class="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            stroke-width="4"></circle>
-          <path
-            class="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
-        Buscando...
-      </div>
-    </div>
-  </div>
-
-  <div
-    id="advanced-filters"
-    class="max-w-4xl mx-auto mb-8 bg-gray-50 rounded-xl p-6 border border-gray-200"
-  >
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-gray-700">Filtros Avanzados</h3>
-      <button
-        id="toggle-filters"
-        class="text-indigo-600 hover:text-indigo-800 transition duration-150"
-      >
-        <svg
-          class="w-5 h-5 transform transition duration-200"
+          class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M19 9l-7 7-7-7"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
-      </button>
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Buscar por nombre, anticuerpo (ej. NMDA-R, ANA), método..."
+          autocomplete="off"
+          aria-label="Buscar exámenes"
+          class="w-full pl-11 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-clinical-blue focus:ring-2 focus:ring-blue-100 outline-none transition"
+        />
+        <button
+          type="button"
+          id="clear-search"
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="md:col-span-4">
+        <select
+          id="type-filter"
+          aria-label="Filtrar por tipo de examen"
+          class="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 text-sm text-slate-700 bg-white focus:border-clinical-blue focus:ring-2 focus:ring-blue-100 outline-none"
+        >
+          <option value="">Todos los tipos de prueba</option>
+          {tiposExamen.map((tipo) => <option value={tipo}>{tipo}</option>)}
+        </select>
+      </div>
+
+      <div class="md:col-span-1 flex">
+        <button
+          type="button"
+          id="reset-all-filters"
+          title="Restablecer filtros"
+          class="w-full py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+        >
+          Limpiar
+        </button>
+      </div>
     </div>
 
-    <div id="filters-content" class="hidden">
-      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Categoría</label
-          >
-          <select
-            id="category-filter"
-            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          >
-            <option value="">Todas las categorías</option>
-            {
-              categories.map((category) => (
-                <option value={category}>{category}</option>
-              ))
-            }
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Tipo de Examen</label
-          >
-          <select
-            id="type-filter"
-            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          >
-            <option value="">Todos los tipos</option>
-            {tiposExamen.map((tipo) => <option value={tipo}>{tipo}</option>)}
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Precio Máximo</label
-          >
-          <input
-            type="range"
-            id="price-filter"
-            min={minPrice}
-            max={maxPrice}
-            value={maxPrice}
-            class="w-full"
-          />
-          <div class="flex justify-between text-sm text-gray-600 mt-1">
-            <span>${minPrice}</span>
-            <span id="price-display">${maxPrice}</span>
-          </div>
-        </div>
-
-        <div class="flex items-end">
+    <!-- Pills de Categoría -->
+    <div class="flex flex-wrap items-center gap-2 pt-1" role="tablist" aria-label="Filtrar por categoría">
+      <button
+        type="button"
+        data-category-pill=""
+        class="category-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-idi-navy text-white cursor-pointer"
+      >
+        Todas ({examenesData.length})
+      </button>
+      {
+        categories.map((cat) => (
           <button
-            id="clear-filters"
-            class="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition duration-150"
+            type="button"
+            data-category-pill={cat}
+            class="category-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200/80 cursor-pointer"
           >
-            Limpiar Filtros
+            {cat} ({categoryCounts[cat]})
           </button>
-        </div>
-      </div>
+        ))
+      }
     </div>
   </div>
 
-  <div id="search-history" class="max-w-4xl mx-auto mb-6 hidden">
-    <div class="flex items-center justify-between mb-2">
-      <h4 class="text-sm font-medium text-gray-600">Búsquedas recientes:</h4>
-      <button
-        id="clear-history"
-        class="text-xs text-red-600 hover:text-red-800 transition duration-150 flex items-center gap-1"
-        title="Limpiar historial de búsquedas"
-      >
-        <svg
-          class="w-3 h-3"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-          ></path>
-        </svg>
-        Limpiar historial
-      </button>
-    </div>
-    <div id="recent-searches" class="flex flex-wrap gap-2"></div>
-  </div>
-
-  <div id="search-stats" class="max-w-4xl mx-auto mb-6 hidden text-center">
-    <p class="text-sm text-gray-600">
-      <span id="results-count">0</span> resultados encontrados
-    </p>
-  </div>
-
-  <div
-    id="search-results"
-    class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-    style="display: none;"
-  >
-  </div>
-
-  <div
-    id="no-results"
-    class="hidden max-w-2xl mx-auto text-center p-8 bg-yellow-50 rounded-xl border border-yellow-200"
-  >
-    <div class="text-6xl mb-4">🔍</div>
-    <p class="text-xl text-yellow-800 font-semibold mb-2">
-      No se encontraron exámenes
-    </p>
-    <p class="text-gray-600 mb-4">
-      Intenta usar términos más generales o ajusta los filtros.
+  <!-- Barra de estado de resultados -->
+  <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600 px-1">
+    <p>
+      Mostrando <strong id="results-count" class="text-slate-900">{examenesData.length}</strong> exámenes
+      <span id="active-filter-label" class="text-slate-500"></span>
     </p>
     <button
-      id="suggest-search"
-      class="text-indigo-600 hover:text-indigo-800 underline"
+      type="button"
+      data-open-exam-list
+      class="inline-flex items-center gap-1.5 text-xs font-semibold text-idi-navy hover:text-clinical-blue"
     >
-      Ver sugerencias
+      Ver mi lista de preparación →
     </button>
   </div>
 
+  <!-- Grid de resultados -->
+  <div id="exams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+  <!-- Estado sin resultados -->
   <div
-    id="search-suggestions"
-    class="hidden max-w-2xl mx-auto text-center p-6 bg-blue-50 rounded-xl border border-blue-200"
+    id="no-results"
+    class="hidden text-center py-14 px-6 rounded-2xl border border-slate-200 bg-slate-50"
   >
-    <h4 class="text-lg font-semibold text-blue-800 mb-3">
-      Sugerencias de búsqueda:
-    </h4>
-    <div id="suggestions-list" class="flex flex-wrap gap-2 justify-center">
-    </div>
+    <p class="text-lg font-bold text-slate-900 mb-1">No encontramos pruebas con ese criterio</p>
+    <p class="text-sm text-slate-600 mb-5">
+      Intenta con términos más generales (por ejemplo: <em>ANA</em>, <em>HLA</em>, <em>Hepatitis</em>, <em>Citometría</em>) o limpia los filtros.
+    </p>
+    <button
+      type="button"
+      id="no-results-reset"
+      class="px-4 py-2 rounded-lg bg-idi-navy text-white text-sm font-semibold hover:bg-idi-navy-light transition-colors"
+    >
+      Mostrar todos los exámenes
+    </button>
   </div>
+
+  <!-- Paginación -->
+  <nav id="pagination-controls" aria-label="Paginación del catálogo" class="flex justify-center items-center gap-1.5 pt-4"></nav>
 </div>
 
-<script define:vars={{ examenesJson, categories, tiposExamen, minPrice, maxPrice }}>
-  /**
-   * Función principal de inicialización.
-   */
-  function initializeSearch() {
-    // ** (1) PARSEO DE DATOS Y ESTADO **
+<script define:vars={{ examenesJson }}>
+  function initCatalogExplorer() {
+    const container = document.getElementById("catalog-explorer");
+    if (!container) return;
+
     const allExamenes = JSON.parse(examenesJson);
-
-    // ** (2) REFERENCIAS A ELEMENTOS DEL DOM **
     const searchInput = document.getElementById("search-input");
-    const searchResults = document.getElementById("search-results");
-    const noResults = document.getElementById("no-results");
-    const searchSuggestions = document.getElementById("search-suggestions");
-    const suggestionsList = document.getElementById("suggestions-list");
-    const categorySections = document.querySelectorAll(".category-section");
     const clearSearchBtn = document.getElementById("clear-search");
-    const searchLoading = document.getElementById("search-loading");
-    const searchHistory = document.getElementById("search-history");
-    const recentSearches = document.getElementById("recent-searches");
-    const clearHistoryBtn = document.getElementById("clear-history");
-    const searchStats = document.getElementById("search-stats");
-    const resultsCount = document.getElementById("results-count");
-    const toggleFiltersBtn = document.getElementById("toggle-filters");
-    const filtersContent = document.getElementById("filters-content");
-    const categoryFilter = document.getElementById("category-filter");
     const typeFilter = document.getElementById("type-filter");
-    const priceFilter = document.getElementById("price-filter");
-    const priceDisplay = document.getElementById("price-display");
-    const clearFiltersBtn = document.getElementById("clear-filters");
-    const suggestSearchBtn = document.getElementById("suggest-search");
+    const resetBtn = document.getElementById("reset-all-filters");
+    const noResultsResetBtn = document.getElementById("no-results-reset");
+    const pills = Array.from(document.querySelectorAll(".category-pill"));
+    const grid = document.getElementById("exams-grid");
+    const noResults = document.getElementById("no-results");
+    const resultsCount = document.getElementById("results-count");
+    const activeFilterLabel = document.getElementById("active-filter-label");
+    const paginationEl = document.getElementById("pagination-controls");
 
-    let currentFilters = {
-      category: categoryFilter?.value || "",
-      type: typeFilter?.value || "",
-      maxPrice: parseFloat(priceFilter?.value) || maxPrice,
+    const ITEMS_PER_PAGE = 12;
+    let state = {
+      query: "",
+      category: "",
+      type: "",
+      page: 1,
     };
 
-    let searchHistoryList = JSON.parse(
-      localStorage.getItem("searchHistory") || "[]"
-    );
-
-    // ** (3) FUNCIONES DE UTILIDAD **
     function normalizeText(text) {
       if (!text) return "";
       return text
@@ -302,431 +191,230 @@ const maxPrice = Math.max(...allExamenes.map((examen) => examen.data.price));
         .toLowerCase()
         .trim()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[ñ]/g, "n")
-        .replace(/[ç]/g, "c");
+        .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function getDeliveryTime(tipoExamen) {
-      const normalizedType = normalizeText(tipoExamen);
-      if (normalizedType.includes("citometria")) {
-        return "5 Días Hábiles";
-      }
-      return "10 Días Hábiles";
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function createExamenCard(examen, searchQuery = "") {
-      const deliveryTime = getDeliveryTime(examen.tipoExamen);
-
-      function highlightText(text, query) {
-        if (!query) return text || "";
-        const normalizedText = normalizeText(text);
-        const normalizedQuery = normalizeText(query);
-        const index = normalizedText.indexOf(normalizedQuery);
-        if (index === -1) return text;
-
-        // Encontrar la posición original del texto resaltado
-        let originalIndex = 0;
-        let normalizedIndex = 0;
-        while (normalizedIndex < index && originalIndex < text.length) {
-          const char = text[originalIndex];
-          const normalizedChar = normalizeText(char);
-          normalizedIndex += normalizedChar.length;
-          originalIndex++;
+    function getFiltered() {
+      const q = normalizeText(state.query);
+      return allExamenes.filter((ex) => {
+        if (state.category && ex.category !== state.category) return false;
+        if (state.type && ex.tipoExamen !== state.type) return false;
+        if (q) {
+          const haystack = normalizeText(
+            `${ex.title} ${ex.description} ${ex.category} ${ex.tipoExamen}`
+          );
+          if (!haystack.includes(q)) return false;
         }
-
-        let originalQueryLength = 0;
-        let currentNormalizedLength = 0;
-        let i = 0;
-        while (
-          currentNormalizedLength < normalizedQuery.length &&
-          originalIndex + i < text.length
-        ) {
-          const char = text[originalIndex + i];
-          const normalizedChar = normalizeText(char);
-          currentNormalizedLength += normalizedChar.length;
-          originalQueryLength++;
-          i++;
-        }
-
-        const before = text.substring(0, originalIndex);
-        const match = text.substring(
-          originalIndex,
-          originalIndex + originalQueryLength
-        );
-        const after = text.substring(originalIndex + originalQueryLength);
-
-        return `${before}<mark class="bg-yellow-200 px-1 rounded">${match}</mark>${after}`;
-      }
-
-      return `
-        <a 
-            href="/examenes/${examen.slug}"
-            class="block p-5 bg-white rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.01] transition duration-300 border-t-4 border-blue-500"
-        >
-            <h3 class="text-xl font-bold text-gray-800 mb-2">${highlightText(examen.title, searchQuery)}</h3>
-            <p class="text-sm text-gray-600 mb-3 line-clamp-2">${examen.description || ""}</p>
-            
-            <div class="flex justify-between items-center pt-2 border-t border-gray-100">
-                <span class="text-sm font-semibold text-blue-600 uppercase">Tipo: ${examen.tipoExamen || ""}</span>
-            </div>
-            
-            <div class="mt-2 flex justify-between items-center text-xs text-gray-500">
-                <span class="bg-gray-100 px-2 py-1 rounded">${examen.category || ""}</span>
-                <span class="flex items-center gap-1 text-sm font-medium text-indigo-600">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    Entrega: ${deliveryTime}
-                </span>
-            </div>
-        </a>
-    `;
-    }
-
-    function filterExamenes(query, filters) {
-      return allExamenes.filter((examen) => {
-        // 1. FILTRO POR TEXTO (buscar en título, descripción, categoría y tipo)
-        if (query) {
-          const normalizedQuery = normalizeText(query);
-          const searchableText = [
-            examen.title,
-            examen.category,
-            examen.tipoExamen
-          ].filter(Boolean).map(normalizeText).join(" ");
-
-          if (!searchableText.includes(normalizedQuery)) {
-            return false;
-          }
-        }
-
-        // 2. FILTRO POR CATEGORÍA
-        if (filters.category && examen.category !== filters.category) {
-          return false;
-        }
-
-        // 3. FILTRO POR TIPO
-        if (filters.type && examen.tipoExamen !== filters.type) {
-          return false;
-        }
-
-        // 4. FILTRO POR PRECIO
-        if (examen.price > filters.maxPrice) {
-          return false;
-        }
-
         return true;
       });
     }
 
-    // ** (4) FUNCIONES DE ACCIÓN **
-    
-    function removeExistingPagination() {
-      let nextElement = searchResults.nextElementSibling;
-      while (
-        nextElement &&
-        nextElement.classList.contains("flex") &&
-        nextElement.classList.contains("justify-center")
-      ) {
-        const temp = nextElement.nextElementSibling;
-        nextElement.remove();
-        nextElement = temp;
-      }
-    }
-
-    function createPaginationControls(currentPage, totalPages) {
-      let pagination = '<div class="flex justify-center mt-8 space-x-2">';
-
-      if (currentPage > 1) {
-        pagination += `<button class="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300" onclick="window.goToPage(${currentPage - 1})">←</button>`;
-      }
-
-      for (
-        let i = Math.max(1, currentPage - 2);
-        i <= Math.min(totalPages, currentPage + 2);
-        i++
-      ) {
-        const activeClass =
-          i === currentPage
-            ? "bg-indigo-600 text-white"
-            : "bg-gray-200 hover:bg-gray-300";
-        pagination += `<button class="px-3 py-2 rounded ${activeClass}" onclick="window.goToPage(${i})">${i}</button>`;
-      }
-
-      if (currentPage < totalPages) {
-        pagination += `<button class="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300" onclick="window.goToPage(${currentPage + 1})">→</button>`;
-      }
-
-      pagination += "</div>";
-      return pagination;
-    }
-
-    function displaySearchResults(filteredExamenes, query = "") {
-      const count = filteredExamenes.length;
-
-      removeExistingPagination();
-      resultsCount.textContent = count;
-      searchStats.classList.toggle("hidden", count === 0);
-
-      if (count > 0) {
-        categorySections.forEach((section) => (section.style.display = "none"));
-        searchResults.style.display = "grid";
-        noResults.classList.add("hidden");
-        searchSuggestions.classList.add("hidden");
-
-        const itemsPerPage = 12;
-        const totalPages = Math.ceil(count / itemsPerPage);
-
-        function renderPage(page) {
-          const startIndex = (page - 1) * itemsPerPage;
-          const endIndex = Math.min(startIndex + itemsPerPage, count);
-          const pageItems = filteredExamenes.slice(startIndex, endIndex);
-
-          searchResults.innerHTML = pageItems
-            .map((examen) => createExamenCard(examen, query))
-            .join("");
-
-          removeExistingPagination();
-
-          if (totalPages > 1) {
-            const pagination = createPaginationControls(page, totalPages);
-            searchResults.insertAdjacentHTML("afterend", pagination);
-          }
-        }
-
-        renderPage(1);
-      } else {
-        categorySections.forEach((section) => (section.style.display = "none"));
-        searchResults.style.display = "none";
-        noResults.classList.remove("hidden");
-        searchStats.classList.add("hidden");
-        generateSearchSuggestions();
-      }
-    }
-
-    function addToSearchHistory(query) {
-      if (!query || query.length < 2) return;
-      query = query.trim();
-
-      searchHistoryList = searchHistoryList.filter(
-        (item) => normalizeText(item) !== normalizeText(query)
-      );
-      searchHistoryList.unshift(query);
-      searchHistoryList = searchHistoryList.slice(0, 5);
-
-      localStorage.setItem("searchHistory", JSON.stringify(searchHistoryList));
-      updateSearchHistoryUI();
-    }
-
-    function updateSearchHistoryUI() {
-      if (searchHistoryList.length === 0) {
-        searchHistory.classList.add("hidden");
-        return;
-      }
-
-      searchHistory.classList.remove("hidden");
-      recentSearches.innerHTML = searchHistoryList
-        .map(
-          (query) =>
-            `<button class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition duration-150" onclick="window.performSearch('${query}', true)">${query}</button>`
-        )
-        .join("");
-    }
-
-    function generateSearchSuggestions() {
-      const suggestions = [
-        ...categories.slice(0, 3),
-        ...tiposExamen.slice(0, 3),
-        "análisis",
-        "prueba",
-        "examen",
-        "laboratorio",
-      ].slice(0, 6);
-
-      suggestionsList.innerHTML = suggestions
-        .map(
-          (suggestion) =>
-            `<button class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm hover:bg-blue-200 transition duration-150" onclick="window.performSearch('${suggestion}', true)">${suggestion}</button>`
-        )
-        .join("");
-
-      searchSuggestions.classList.remove("hidden");
-    }
-
-    function clearSearch() {
-      searchInput.value = "";
-      searchResults.style.display = "none";
-      noResults.classList.add("hidden");
-      searchSuggestions.classList.add("hidden");
-      searchStats.classList.add("hidden");
-      searchLoading.classList.add("hidden");
-      clearSearchBtn.classList.add("hidden");
-
-      removeExistingPagination();
-      categorySections.forEach((section) => (section.style.display = "block"));
-    }
-
-    function clearFilters() {
-      currentFilters = {
-        category: "",
-        type: "",
-        maxPrice: maxPrice,
-      };
-
-      categoryFilter.value = "";
-      typeFilter.value = "";
-      priceFilter.value = maxPrice;
-      priceDisplay.textContent = `$${maxPrice}`;
-
-      const currentQuery = searchInput.value.trim();
-      if (currentQuery) {
-        performSearch(currentQuery);
-      } else {
-        clearSearch();
-      }
-    }
-
-    function performSearch(query = "", updateInput = false) {
-      const trimmedQuery = query.trim();
-
-      if (
-        !trimmedQuery &&
-        !currentFilters.category &&
-        !currentFilters.type &&
-        currentFilters.maxPrice >= maxPrice
-      ) {
-        clearSearch();
-        return;
-      }
-
-      if (updateInput) {
-        searchInput.value = trimmedQuery;
-      }
-
-      searchLoading.classList.remove("hidden");
-
-      // Usar requestAnimationFrame para no bloquear el hilo principal
-      requestAnimationFrame(() => {
-        const filteredExamenes = filterExamenes(trimmedQuery, currentFilters);
-        displaySearchResults(filteredExamenes, trimmedQuery);
-
-        searchLoading.classList.add("hidden");
-
-        if (trimmedQuery && filteredExamenes.length > 0) {
-          addToSearchHistory(trimmedQuery);
-        }
-
-        clearSearchBtn.classList.toggle("hidden", !trimmedQuery);
+    function updatePillsUI() {
+      pills.forEach((pill) => {
+        const val = pill.getAttribute("data-category-pill") || "";
+        const active = val === state.category;
+        pill.className = `category-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+          active
+            ? "bg-idi-navy text-white"
+            : "bg-slate-100 text-slate-700 hover:bg-slate-200/80"
+        }`;
       });
     }
 
-    // ** (5) DEBOUNCE CORREGIDO **
-    let debounceTimer;
-    function debouncedSearch(query) {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        performSearch(query);
-      }, 300);
+    function renderCard(ex, savedSlugs) {
+      const isAdded = savedSlugs.has(ex.slug);
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 hover:border-idi-navy/35 hover:shadow-md transition-all p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-idi-navy">
+                ${escapeHtml(ex.category)}
+              </span>
+              <span class="text-[11px] font-medium text-slate-500">
+                ${escapeHtml(ex.delivery)}
+              </span>
+            </div>
+
+            <a href="/examenes/${ex.slug}" class="group block">
+              <h3 class="text-base font-bold text-slate-900 group-hover:text-clinical-blue transition-colors leading-snug">
+                ${escapeHtml(ex.title)}
+              </h3>
+              <p class="text-sm text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                ${escapeHtml(ex.description)}
+              </p>
+            </a>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-medium text-slate-500 truncate min-w-0">
+              ${escapeHtml(ex.tipoExamen)}
+            </span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-toggle-exam
+                data-exam-slug="${escapeHtml(ex.slug)}"
+                data-exam-title="${escapeHtml(ex.title)}"
+                data-exam-category="${escapeHtml(ex.category)}"
+                data-exam-delivery="${escapeHtml(ex.delivery)}"
+                data-exam-ayuno="${ex.ayuno ? "true" : "false"}"
+                aria-pressed="${isAdded ? "true" : "false"}"
+                class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                  isAdded
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                    : "bg-white text-slate-700 border-slate-200 hover:border-idi-navy/40"
+                }"
+              >
+                <span data-toggle-label>${isAdded ? "En mi lista" : "Agregar a mi lista"}</span>
+              </button>
+              <a
+                href="/examenes/${ex.slug}"
+                class="text-xs font-semibold text-idi-navy hover:text-clinical-blue"
+                aria-label="Ver detalles de ${escapeHtml(ex.title)}"
+              >
+                Detalle →
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
-    // ** (6) LISTENERS DE EVENTOS **
-    
-    // Limpiar listeners anteriores para evitar duplicados
-    const newSearchInput = searchInput.cloneNode(true);
-    searchInput.parentNode.replaceChild(newSearchInput, searchInput);
-    const refreshedSearchInput = document.getElementById("search-input");
-    
-    refreshedSearchInput.addEventListener("input", (event) => {
-      const query = event.target.value.trim();
-      if (!query) {
-        clearSearch();
+    function renderPagination(totalItems) {
+      const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+      if (totalPages <= 1) {
+        paginationEl.innerHTML = "";
         return;
       }
-      debouncedSearch(query);
-    });
 
-    clearSearchBtn.addEventListener("click", clearSearch);
-    clearFiltersBtn.addEventListener("click", clearFilters);
-    suggestSearchBtn.addEventListener("click", generateSearchSuggestions);
-    clearHistoryBtn.addEventListener("click", () => {
-      searchHistoryList = [];
-      localStorage.removeItem("searchHistory");
-      updateSearchHistoryUI();
-    });
-
-    toggleFiltersBtn.addEventListener("click", () => {
-      filtersContent.classList.toggle("hidden");
-      const icon = toggleFiltersBtn.querySelector("svg");
-      icon.classList.toggle("rotate-180");
-    });
-
-    function handleFilterChange(event) {
-      if (event.target.id === "category-filter") {
-        currentFilters.category = event.target.value;
-      } else if (event.target.id === "type-filter") {
-        currentFilters.type = event.target.value;
-      } else if (event.target.id === "price-filter") {
-        currentFilters.maxPrice = parseInt(event.target.value);
-        priceDisplay.textContent = `$${currentFilters.maxPrice}`;
+      let html = "";
+      if (state.page > 1) {
+        html += `<button type="button" data-page="${state.page - 1}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">← Anterior</button>`;
       }
-      performSearch(refreshedSearchInput.value);
+
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - state.page) <= 1) {
+          const active = i === state.page;
+          html += `<button type="button" data-page="${i}" class="w-8 h-8 rounded-lg text-xs font-semibold cursor-pointer ${
+            active
+              ? "bg-idi-navy text-white"
+              : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+          }">${i}</button>`;
+        } else if (Math.abs(i - state.page) === 2) {
+          html += `<span class="px-1 text-slate-400 text-xs">…</span>`;
+        }
+      }
+
+      if (state.page < totalPages) {
+        html += `<button type="button" data-page="${state.page + 1}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Siguiente →</button>`;
+      }
+
+      paginationEl.innerHTML = html;
     }
 
-    categoryFilter.addEventListener("change", handleFilterChange);
-    typeFilter.addEventListener("change", handleFilterChange);
-    priceFilter.addEventListener("input", handleFilterChange);
+    function render() {
+      const filtered = getFiltered();
+      const savedList = window.IDIExamList ? window.IDIExamList.get() : [];
+      const savedSlugs = new Set(savedList.map((i) => i.slug));
 
-    // ** (7) Inicialización Final **
-    
-    updateSearchHistoryUI();
-    priceDisplay.textContent = `$${currentFilters.maxPrice}`;
+      resultsCount.textContent = String(filtered.length);
+      clearSearchBtn.classList.toggle("hidden", !state.query);
 
-    window.goToPage = function (page) {
-      const query = refreshedSearchInput.value.trim();
-      const filteredExamenes = filterExamenes(query, currentFilters);
-      const itemsPerPage = 12;
-      const totalPages = Math.ceil(filteredExamenes.length / itemsPerPage);
+      const parts = [];
+      if (state.category) parts.push(`en ${state.category}`);
+      if (state.type) parts.push(`· ${state.type}`);
+      if (state.query) parts.push(`· "${state.query}"`);
+      activeFilterLabel.textContent = parts.length ? ` ${parts.join(" ")}` : "";
 
-      const startIndex = (page - 1) * itemsPerPage;
-      const endIndex = Math.min(
-        startIndex + itemsPerPage,
-        filteredExamenes.length
-      );
-      const pageItems = filteredExamenes.slice(startIndex, endIndex);
+      updatePillsUI();
 
-      searchResults.innerHTML = pageItems
-        .map((examen) => createExamenCard(examen, query))
-        .join("");
-
-      removeExistingPagination();
-      if (totalPages > 1) {
-        const pagination = createPaginationControls(page, totalPages);
-        searchResults.insertAdjacentHTML("afterend", pagination);
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        noResults.classList.remove("hidden");
+        paginationEl.innerHTML = "";
+        return;
       }
-      window.scrollTo({ top: refreshedSearchInput.offsetTop, behavior: "smooth" });
-    };
 
-    window.performSearch = performSearch;
-
-    // Ejecutar búsqueda inicial si hay parámetros en la URL o filtros activos
-    const urlParams = new URLSearchParams(window.location.search);
-    const searchParam = urlParams.get("search");
-    if (searchParam) {
-      refreshedSearchInput.value = searchParam;
-      performSearch(searchParam);
-    } else if (
-      refreshedSearchInput.value.trim() ||
-      currentFilters.category ||
-      currentFilters.type ||
-      currentFilters.maxPrice < maxPrice
-    ) {
-      performSearch(refreshedSearchInput.value);
+      noResults.classList.add("hidden");
+      const start = (state.page - 1) * ITEMS_PER_PAGE;
+      const slice = filtered.slice(start, start + ITEMS_PER_PAGE);
+      grid.innerHTML = slice.map((ex) => renderCard(ex, savedSlugs)).join("");
+      renderPagination(filtered.length);
     }
+
+    function resetFilters() {
+      state = { query: "", category: "", type: "", page: 1 };
+      searchInput.value = "";
+      typeFilter.value = "";
+      render();
+    }
+
+    let debounce;
+    searchInput.addEventListener("input", (e) => {
+      clearTimeout(debounce);
+      debounce = setTimeout(() => {
+        state.query = e.target.value.trim();
+        state.page = 1;
+        render();
+      }, 150);
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      state.query = "";
+      state.page = 1;
+      searchInput.value = "";
+      searchInput.focus();
+      render();
+    });
+
+    typeFilter.addEventListener("change", (e) => {
+      state.type = e.target.value;
+      state.page = 1;
+      render();
+    });
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.category = pill.getAttribute("data-category-pill") || "";
+        state.page = 1;
+        render();
+      });
+    });
+
+    resetBtn.addEventListener("click", resetFilters);
+    noResultsResetBtn.addEventListener("click", resetFilters);
+
+    paginationEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn) return;
+      state.page = parseInt(btn.getAttribute("data-page"), 10);
+      render();
+      container.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // Leer parámetros iniciales de la URL (?search=...&category=...)
+    const params = new URLSearchParams(window.location.search);
+    const initialSearch = params.get("search");
+    const initialCategory = params.get("category");
+    if (initialSearch) {
+      state.query = initialSearch.trim();
+      searchInput.value = state.query;
+    }
+    if (initialCategory) {
+      state.category = initialCategory.trim();
+    }
+
+    render();
   }
 
-  // Inicialización inicial
-  initializeSearch();
-
-  // Compatibilidad con ClientRouter (Astro View Transitions)
-  document.addEventListener("astro:after-swap", initializeSearch);
+  initCatalogExplorer();
+  document.addEventListener("astro:after-swap", initCatalogExplorer);
 </script>
