@@ -22,6 +22,13 @@ const examenesCollection = defineCollection({
       .default("General"),
     tipoExamen: z.string().max(50, "El tipo de examen es demasiado largo."),
     disabled: z.boolean().default(false),
+    // Campos clínicos opcionales para enriquecer fichas sin romper las existentes
+    ayuno: z.boolean().optional(),
+    entregaDias: z.number().int().positive().optional(),
+    metodo: z.string().optional(),
+    sustrato: z.string().optional(),
+    muestra: z.string().optional(),
+    horarioEspecial: z.string().optional(),
   }),
 });
 
