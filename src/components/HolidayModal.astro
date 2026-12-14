@@ -1,0 +1,209 @@
+---
+import { SITE } from "@data/site";
+
+const modal = SITE.holidayModal;
+---
+
+{
+  modal.active && (
+    <div
+      id="idi-holiday-modal"
+      data-modal-id={modal.id}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="holiday-modal-title"
+      class="no-print hidden fixed inset-0 z-[150] items-center justify-center p-4 sm:p-6 bg-slate-900/45 backdrop-blur-[3px] opacity-0 transition-opacity duration-200 ease-out"
+    >
+      <div
+        id="idi-holiday-modal-panel"
+        class="relative w-full max-w-md sm:max-w-[460px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200/80 shadow-2xl shadow-slate-900/15 transform scale-95 transition-transform duration-200 ease-out"
+      >
+        <div class="p-6 sm:p-8">
+          <!-- Cabecera minimalista -->
+          <div class="flex items-start justify-between gap-4">
+            <h2
+              id="holiday-modal-title"
+              class="text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-slate-900 leading-tight"
+            >
+              {modal.title}
+            </h2>
+
+            <button
+              type="button"
+              id="close-holiday-modal-x"
+              aria-label="Cerrar comunicado"
+              class="shrink-0 -mt-1 -mr-1 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Fechas clave sobrias -->
+          <div class="mt-5 py-3.5 border-y border-slate-100 grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Laboramos hasta</p>
+              <p class="mt-0.5 text-lg font-bold tracking-tight text-slate-900">
+                {modal.lastWorkingDay}
+              </p>
+            </div>
+            <div class="border-l border-slate-100 pl-4">
+              <p class="text-xs font-medium text-slate-500">Reintegro</p>
+              <p class="mt-0.5 text-lg font-bold tracking-tight text-idi-navy">
+                {modal.returnDate}
+              </p>
+            </div>
+          </div>
+
+          <!-- Puntos informativos de lectura rápida -->
+          <ul class="mt-5 space-y-3.5">
+            {modal.points.map((point) => (
+              <li class="flex items-start gap-3 text-sm sm:text-[15px] leading-relaxed text-slate-600">
+                <span
+                  class="mt-2.5 w-1.5 h-1.5 rounded-full bg-idi-navy/70 shrink-0"
+                  aria-hidden="true"
+                ></span>
+                <p>
+                  <strong class="font-semibold text-slate-900">{point.label}:</strong>{" "}
+                  {point.text}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <!-- Pie y acción principal -->
+          <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-4">
+            <p class="text-xs text-slate-400 leading-snug">
+              {modal.footerNote}
+            </p>
+            <button
+              type="button"
+              id="close-holiday-modal-btn"
+              class="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-idi-navy hover:bg-idi-navy-light text-white text-sm font-semibold transition-colors cursor-pointer"
+            >
+              {modal.confirmLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script is:inline>
+  (function () {
+    function getModalElements() {
+      return {
+        modal: document.getElementById("idi-holiday-modal"),
+        panel: document.getElementById("idi-holiday-modal-panel"),
+        closeX: document.getElementById("close-holiday-modal-x"),
+        closeBtn: document.getElementById("close-holiday-modal-btn"),
+      };
+    }
+
+    function openHolidayModal() {
+      const { modal, panel, closeBtn } = getModalElements();
+      if (!modal || !panel) return;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+
+      requestAnimationFrame(() => {
+        modal.classList.remove("opacity-0");
+        panel.classList.remove("scale-95");
+        panel.classList.add("scale-100");
+        closeBtn?.focus();
+      });
+    }
+
+    function closeHolidayModal(persist = true) {
+      const { modal, panel } = getModalElements();
+      if (!modal || !panel || modal.classList.contains("hidden")) return;
+
+      const id = modal.getAttribute("data-modal-id");
+      if (persist && id) {
+        try {
+          sessionStorage.setItem(`idi-holiday-modal-dismissed-${id}`, "true");
+        } catch (_) {}
+      }
+
+      modal.classList.add("opacity-0");
+      panel.classList.remove("scale-100");
+      panel.classList.add("scale-95");
+
+      window.setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        document.body.style.overflow = "";
+      }, 200);
+    }
+
+    function bindModalControls() {
+      const { modal, closeX, closeBtn } = getModalElements();
+      if (!modal || modal.dataset.bound === "true") return;
+      modal.dataset.bound = "true";
+
+      closeX?.addEventListener("click", () => closeHolidayModal(true));
+      closeBtn?.addEventListener("click", () => closeHolidayModal(true));
+
+      // Cerrar al hacer clic en el fondo oscuro
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          closeHolidayModal(true);
+        }
+      });
+    }
+
+    function maybeAutoOpenHolidayModal() {
+      const { modal } = getModalElements();
+      if (!modal) return;
+
+      bindModalControls();
+
+      const id = modal.getAttribute("data-modal-id");
+      let dismissed = false;
+      try {
+        dismissed = sessionStorage.getItem(`idi-holiday-modal-dismissed-${id}`) === "true";
+      } catch (_) {
+        dismissed = false;
+      }
+
+      if (dismissed) return;
+
+      if (window.__idiLoaderCompleted) {
+        openHolidayModal();
+      } else {
+        window.addEventListener(
+          "idi:loader-complete",
+          () => {
+            maybeAutoOpenHolidayModal();
+          },
+          { once: true }
+        );
+      }
+    }
+
+    if (!window.__idiHolidayModalGlobalBound) {
+      window.__idiHolidayModalGlobalBound = true;
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeHolidayModal(true);
+        }
+      });
+
+      window.addEventListener("idi:open-holiday-modal", () => {
+        bindModalControls();
+        openHolidayModal();
+      });
+
+      document.addEventListener("astro:after-swap", () => {
+        maybeAutoOpenHolidayModal();
+      });
+    }
+
+    maybeAutoOpenHolidayModal();
+  })();
+</script>

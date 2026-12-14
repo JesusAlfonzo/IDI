@@ -35,6 +35,7 @@ const isWarning = type === "warning";
           {ctaLabel && ctaHref && (
             <a
               href={ctaHref}
+              data-announcement-cta
               class:list={[
                 "font-semibold underline underline-offset-4 hover:opacity-80",
                 isWarning ? "text-amber-900" : "text-blue-200",
@@ -69,10 +70,26 @@ const isWarning = type === "warning";
       return;
     }
     const closeBtn = document.getElementById("dismiss-announcement-btn");
-    closeBtn?.addEventListener("click", () => {
-      banner.style.display = "none";
-      sessionStorage.setItem(`idi-banner-dismissed-${id}`, "true");
-    });
+    if (closeBtn && closeBtn.dataset.bound !== "true") {
+      closeBtn.dataset.bound = "true";
+      closeBtn.addEventListener("click", () => {
+        banner.style.display = "none";
+        sessionStorage.setItem(`idi-banner-dismissed-${id}`, "true");
+      });
+    }
+
+    const ctaLink = banner.querySelector("[data-announcement-cta]");
+    if (
+      ctaLink &&
+      ctaLink.getAttribute("href") === "#ver-comunicado-asueto" &&
+      ctaLink.dataset.bound !== "true"
+    ) {
+      ctaLink.dataset.bound = "true";
+      ctaLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent("idi:open-holiday-modal"));
+      });
+    }
   }
   initAnnouncementBanner();
   document.addEventListener("astro:after-swap", initAnnouncementBanner);

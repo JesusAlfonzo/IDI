@@ -73,7 +73,10 @@
   #mobile-menu,
   #mobile-menu-overlay,
   #exam-list-overlay,
-  #exam-list-drawer {
+  #exam-list-drawer,
+  #idi-initial-loader,
+  #idi-top-progress,
+  #idi-holiday-modal {
     display: none !important;
   }
 

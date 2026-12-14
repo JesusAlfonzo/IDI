@@ -89,15 +89,39 @@ export const SITE = {
   ],
   paymentNote: "Montos calculados a la tasa oficial del Banco Central de Venezuela (BCV).",
   announcement: {
-    // Cambiar a true cuando se necesite mostrar un aviso operativo en la parte superior del sitio
-    active: false,
-    id: "aviso-general-2026",
-    type: "info" as "info" | "warning",
-    title: "Aviso Importante",
+    // Cambiar a false cuando finalice el asueto navideño
+    active: true,
+    id: "asueto-navidad-2026",
+    type: "warning" as "info" | "warning",
+    title: "Asueto Navideño",
     message:
-      "Atención al público y entrega de resultados de lunes a viernes de 7:00 AM a 12:00 PM.",
-    ctaLabel: "Ver horarios",
-    ctaHref: "/#horarios",
+      "Laboramos hasta el 17/12/26 (solo envío de resultados online). Reintegro y servicios operativos a partir del 11/01/27.",
+    ctaLabel: "Ver comunicado",
+    ctaHref: "#ver-comunicado-asueto",
+  },
+  holidayModal: {
+    // Cambiar a false para desactivar el modal al reintegrarse el 11/01/27
+    active: true,
+    id: "asueto-navidad-2026",
+    title: "Asueto navideño",
+    lastWorkingDay: "17/12/26",
+    returnDate: "11/01/27",
+    points: [
+      {
+        label: "Resultados solo online",
+        text: "únicamente se están enviando por correo electrónico y WhatsApp a los pacientes.",
+      },
+      {
+        label: "Descanso navideño",
+        text: "laboramos hasta el 17/12/26 y nos reintegramos el 11/01/27.",
+      },
+      {
+        label: "Toma de muestras y consultas",
+        text: "no están disponibles por lo que resta de año; a partir del 11/01/27 todo vuelve a estar disponible y operativo.",
+      },
+    ],
+    footerNote: "Agradecemos su comprensión. ¡Felices fiestas!",
+    confirmLabel: "Entendido",
   },
   faqs: [
     {

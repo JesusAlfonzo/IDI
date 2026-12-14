@@ -1,0 +1,211 @@
+---
+import { SITE } from "@data/site";
+---
+
+<!-- Barra de progreso superior minimalista para navegaciones con ClientRouter -->
+<div
+  id="idi-top-progress"
+  transition:persist
+  aria-hidden="true"
+  class="no-print fixed top-0 left-0 right-0 h-[2.5px] z-[170] pointer-events-none opacity-0 transition-opacity duration-200"
+>
+  <div
+    id="idi-top-progress-bar"
+    class="h-full w-0 bg-gradient-to-r from-idi-navy via-clinical-blue to-idi-navy transition-[width] duration-300 ease-out"
+  >
+  </div>
+</div>
+
+<!-- Pantalla de carga inicial minimalista (solo una vez por sesión, sin spinners) -->
+<div
+  id="idi-initial-loader"
+  transition:persist="idi-initial-loader"
+  role="status"
+  aria-live="polite"
+  aria-label="Cargando sitio web"
+  class="no-print fixed inset-0 z-[180] bg-white flex flex-col items-center justify-center px-6 transition-opacity duration-300 ease-out"
+>
+  <div class="flex flex-col items-center max-w-xs w-full text-center">
+    <img
+      src="/images/logo-idi-solo.webp"
+      alt={SITE.shortName}
+      width="132"
+      height="66"
+      decoding="sync"
+      fetchpriority="high"
+      class="h-14 w-auto mb-5 select-none"
+    />
+
+    <!-- Barra de progreso lineal minimalista -->
+    <div
+      class="w-48 sm:w-56 h-1 rounded-full bg-slate-100 overflow-hidden"
+      aria-hidden="true"
+    >
+      <div
+        id="idi-initial-loader-bar"
+        class="h-full w-0 rounded-full bg-gradient-to-r from-idi-navy via-clinical-blue to-idi-navy transition-[width] duration-300 ease-out"
+      >
+      </div>
+    </div>
+
+    <p class="mt-3.5 text-[11px] font-medium tracking-wider uppercase text-slate-400">
+      {SITE.shortName} · Cargando
+    </p>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const STORAGE_KEY = "idi-loader-seen";
+    const loader = document.getElementById("idi-initial-loader");
+    const bar = document.getElementById("idi-initial-loader-bar");
+
+    function notifyComplete() {
+      window.__idiLoaderCompleted = true;
+      window.dispatchEvent(new CustomEvent("idi:loader-complete"));
+    }
+
+    // 1. Pantalla inicial minimalista (una vez por sesión)
+    if (loader) {
+      let alreadySeen = false;
+      try {
+        alreadySeen = sessionStorage.getItem(STORAGE_KEY) === "1";
+      } catch (_) {
+        alreadySeen = false;
+      }
+
+      if (alreadySeen) {
+        loader.style.display = "none";
+        notifyComplete();
+      } else {
+        const prefersReduced =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const startTime = Date.now();
+        const minDuration = prefersReduced ? 120 : 480;
+        let finished = false;
+
+        // Arranque inmediato de la barra
+        requestAnimationFrame(() => {
+          if (bar) bar.style.width = "32%";
+        });
+
+        const midTimer = window.setTimeout(() => {
+          if (!finished && bar) bar.style.width = "76%";
+        }, prefersReduced ? 40 : 180);
+
+        function finishLoader() {
+          if (finished) return;
+          finished = true;
+          window.clearTimeout(midTimer);
+          window.clearTimeout(safetyTimer);
+
+          const elapsed = Date.now() - startTime;
+          const waitMore = Math.max(0, minDuration - elapsed);
+
+          window.setTimeout(() => {
+            if (bar) bar.style.width = "100%";
+
+            window.setTimeout(() => {
+              loader.style.opacity = "0";
+              loader.style.pointerEvents = "none";
+
+              window.setTimeout(() => {
+                loader.style.display = "none";
+                try {
+                  sessionStorage.setItem(STORAGE_KEY, "1");
+                } catch (_) {}
+                notifyComplete();
+              }, prefersReduced ? 50 : 300);
+            }, prefersReduced ? 40 : 180);
+          }, waitMore);
+        }
+
+        const safetyTimer = window.setTimeout(finishLoader, 1600);
+
+        if (document.readyState === "complete") {
+          finishLoader();
+        } else {
+          window.addEventListener("load", finishLoader, { once: true });
+        }
+      }
+    } else if (!window.__idiLoaderCompleted) {
+      notifyComplete();
+    }
+
+    // 2. Barra superior minimalista para navegaciones SPA con Astro ClientRouter
+    if (!window.__idiTopProgressBound) {
+      window.__idiTopProgressBound = true;
+      let trickleTimer = null;
+      let hideTimer = null;
+
+      function getTopElements() {
+        return {
+          wrap: document.getElementById("idi-top-progress"),
+          fill: document.getElementById("idi-top-progress-bar"),
+        };
+      }
+
+      document.addEventListener("astro:before-preparation", () => {
+        const { wrap, fill } = getTopElements();
+        if (!wrap || !fill) return;
+        window.clearTimeout(trickleTimer);
+        window.clearTimeout(hideTimer);
+
+        fill.style.transition = "none";
+        fill.style.width = "0%";
+        wrap.style.opacity = "1";
+
+        requestAnimationFrame(() => {
+          fill.style.transition = "width 300ms ease-out";
+          fill.style.width = "40%";
+          trickleTimer = window.setTimeout(() => {
+            fill.style.width = "78%";
+          }, 220);
+        });
+      });
+
+      document.addEventListener("astro:after-preparation", () => {
+        const { fill } = getTopElements();
+        if (!fill) return;
+        fill.style.width = "90%";
+      });
+
+      document.addEventListener("astro:before-swap", (event) => {
+        if (!window.__idiLoaderCompleted) return;
+        const incomingLoader =
+          event.newDocument && event.newDocument.getElementById("idi-initial-loader");
+        if (incomingLoader) {
+          incomingLoader.style.display = "none";
+          incomingLoader.style.pointerEvents = "none";
+        }
+      });
+
+      document.addEventListener("astro:after-swap", () => {
+        if (!window.__idiLoaderCompleted) return;
+        const activeLoader = document.getElementById("idi-initial-loader");
+        if (activeLoader) {
+          activeLoader.style.display = "none";
+          activeLoader.style.pointerEvents = "none";
+        }
+      });
+
+      document.addEventListener("astro:page-load", () => {
+        const { wrap, fill } = getTopElements();
+        if (!wrap || !fill) return;
+        if (wrap.style.opacity !== "1") return;
+
+        window.clearTimeout(trickleTimer);
+        fill.style.width = "100%";
+
+        hideTimer = window.setTimeout(() => {
+          wrap.style.opacity = "0";
+          window.setTimeout(() => {
+            fill.style.transition = "none";
+            fill.style.width = "0%";
+          }, 220);
+        }, 160);
+      });
+    }
+  })();
+</script>
